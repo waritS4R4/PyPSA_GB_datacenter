@@ -1,0 +1,186 @@
+# -------------------------------------------------------------------------
+#
+#   CONFIGS
+#
+#     xxx
+#
+#     Authors:
+#       - @amanmajid
+#
+# -------------------------------------------------------------------------
+
+paths:
+  brownfield_models: "networks/brownfield/"
+  output_model_runs: "outputs/model_runs/" # path to save model run outputs0
+  path_to_model: '../tza-google-cfe/stock_models/Taiwan'
+
+global_vars:
+  year: 2030 # year of the model run
+  frequency: 1h # time resolution of the model run (should be 1h for CFE)
+  timesteps: 8760 # number of timesteps in the model run (e.g., 24 = 1 day)
+  ci_label: C&I # this is a unique identifier for all CFE attributes in the network
+  enable_fossil_charging: false # if true, the model will allow batteries to be charged by fossil fuels
+  set_global_constraints: false # if true, the model will set global constraints from tza-pypsa (keep False here)
+  maximum_excess_export_cfe: 1 # maximum fraction of excess electricity that can be sold from C&I asset to grid under CFE scenarios
+  maximum_excess_export_res100: 1 # maximum fraction of excess electricity that can be sold from C&I asset to grid under annual matching
+
+constraints:
+  bus_self_sufficiency: # constraint is set by user
+    enable: false
+    fraction: 0.6
+    buses:
+      - 'TWN'
+  bus_individual_self_sufficiency: # constraints are predefined in network
+    enable: false
+  policy_targets:
+    enable: false
+  min_annual_generation:
+    enable: false
+    generator: 'example01'
+    fraction: 0.2
+  min_utilisation_links:
+    enable: false
+    carriers:
+      - 'AC'
+  max_utilisation_links:
+    enable: false
+    carriers:
+      - 'AC'
+  min_utilisation_generator: # fraction is predefined in network
+    enable: true
+    carriers: 'Oil|Biomass'
+  max_utilisation_generator: # fraction is predefined in network
+    enable: true
+    carriers: 'Coal|LNG|Geothermal|BlueH2|BlueH2_Gas|GasCCSLeaked|GasCCSSequestered'
+  max_utilisation: # fraction is set by user
+    enable: false
+    fraction: 0.8
+    carriers:
+      - 'coal'
+      - 'gas'
+      - 'oil'
+      - 'geothermal'
+  cofiring_ccs_gen:
+    enable: true
+    clean_generator_['TWN']: ['TWN-BlueH2-2030_endo','TWN-GasCCSSequestered-2030_endo','TWN C&I Grid-blending-blueH2-gas-unspecified-ext-2030-PPA-Clean','TWN C&I Grid-gas-CCS-unspecified-ext-2030-PPA-Clean']
+    fossil_generator_['TWN']: ['TWN-BlueH2_Gas-2030_endo','TWN-GasCCSLeaked-2030_endo','TWN C&I Grid-blending-blueH2-gas-unspecified-ext-2030-PPA-Fossil','TWN C&I Grid-gas-CCS-unspecified-ext-2030-PPA-Fossil']
+    clean_generator: ['TWN-BlueH2-2030_endo','TWN-GasCCSSequestered-2030_endo']
+    fossil_generator: ['TWN-BlueH2_Gas-2030_endo','TWN-GasCCSLeaked-2030_endo']
+
+
+model_runs:
+  - name: TWN_P1_Test
+    palette: palette_1
+    stock_model: Taiwan
+    select_nodes:
+      - TWN       
+    nodes_with_ci_load:
+      - TWN
+    cfe_score:
+      - 0.7
+      # - 0.8
+      # - 0.9
+      # - 0.95
+      # - 0.99
+      - 1.0
+    ci_load_fraction: 0.05 # percentage of bus-level demand that is attributed to participating C&I consumers (e.g., 0.2 = 20% of bus demand is C&I)
+    allow_generation_expansion: false # if true, the model will allow generation expansion
+    allow_storage_expansion: false # if true, the model will allow storage expansion
+    allow_grid_expansion: false # if true, the model will allow interconnector (link) expansion
+    backstop: false # if true, the model will run with a backstop technology (i.e., a generator with infinite supply potential)
+  - name: TWN_P3_Test
+    palette: palette_3
+    stock_model: Taiwan
+    select_nodes:
+      - TWN       
+    nodes_with_ci_load:
+      - TWN
+    cfe_score:
+      - 0.7
+      - 0.8
+      - 0.9
+      - 0.95
+      - 0.99
+      - 1.0
+    ci_load_fraction: 0.055 # percentage of bus-level demand that is attributed to participating C&I consumers (e.g., 0.2 = 20% of bus demand is C&I)
+    allow_generation_expansion: false # if true, the model will allow generation expansion
+    allow_storage_expansion: false # if true, the model will allow storage expansion
+    allow_grid_expansion: false # if true, the model will allow interconnector (link) expansion
+    backstop: false # if true, the model will run with a backstop technology (i.e., a generator with infinite supply potential)
+
+technology_palette:
+  palette_1:
+    - solar-unspecified
+    - onshorewind-unspecified
+    - offshorewind-unspecified
+    - geothermal-unspecified
+    - Batteries
+  palette_2:
+    - solar-unspecified
+    - onshorewind-unspecified
+    - offshorewind-unspecified
+    - geothermal-unspecified
+    - Batteries
+    - LAES
+  palette_3:
+    - solar-unspecified
+    - onshorewind-unspecified
+    - offshorewind-unspecified
+    - geothermal-unspecified
+    - Batteries
+    - LAES
+    - blending-blueH2-gas-unspecified
+    - gas-CCS-unspecified
+
+solver:
+  name: highs
+  options: highs-default
+
+solver_options:
+  highs-default:
+    # refer to https://ergo-code.github.io/HiGHS/dev/options/definitions/
+    threads: 1
+    solver: "ipm"
+    run_crossover: "off"
+    small_matrix_value: 1e-6
+    large_matrix_value: 1e9
+    primal_feasibility_tolerance: 1e-5
+    dual_feasibility_tolerance: 1e-5
+    ipm_optimality_tolerance: 1e-4
+    parallel: "on"
+    random_seed: 123
+  highs-simplex:
+    solver: "simplex"
+    parallel: "on"
+    primal_feasibility_tolerance: 1e-5
+    dual_feasibility_tolerance: 1e-5
+    random_seed: 123
+  gurobi-default:
+    threads: 8
+    method: 2 # barrier
+    crossover: 0
+    BarConvTol: 1.e-6
+    Seed: 123
+    AggFill: 0
+    PreDual: 0
+    GURO_PAR_BARDENSETHRESH: 200
+  gurobi-numeric-focus:
+    NumericFocus: 3       # Favour numeric stability over speed
+    method: 2             # barrier
+    crossover: 0          # do not use crossover
+    BarHomogeneous: 1     # Use homogeneous barrier if standard does not converge
+    BarConvTol: 1.e-5
+    FeasibilityTol: 1.e-4
+    OptimalityTol: 1.e-4
+    ObjScale: -0.5
+    threads: 8
+    Seed: 123
+  gurobi-fallback:        # Use gurobi defaults
+    crossover: 0
+    method: 2             # barrier
+    BarHomogeneous: 1     # Use homogeneous barrier if standard does not converge
+    BarConvTol: 1.e-5
+    FeasibilityTol: 1.e-5
+    OptimalityTol: 1.e-5
+    Seed: 123
+    threads: 8

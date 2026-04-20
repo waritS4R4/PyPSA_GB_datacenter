@@ -1,0 +1,63 @@
+# ---------------------------------------------------------------------------
+# 24/7 CFE PPA modelling — default configuration
+# ---------------------------------------------------------------------------
+# Add this block to your scenario config and adjust as needed.
+# All parameters have sensible defaults; only buses_with_ci_load and
+# technology_palette are required.
+
+cfe:
+  # ── C&I customer definition ──────────────────────────────────────────────
+  # List of bus names (PyPSA-GB zone names) that host a C&I sub-system.
+  # Example: ["South England"] for a single zone, or multiple zones.
+  buses_with_ci_load:
+    - "South England"
+
+  # Fraction of each bus's load assigned to the C&I customer.
+  ci_load_fraction: 0.05   # 5% of zone demand
+
+  # String tag embedded in all C&I component names (bus, load, links, gens).
+  ci_identifier: "C&I"
+
+  # ── Technology palette ───────────────────────────────────────────────────
+  # Carrier names of technologies the C&I customer may procure via PPA.
+  # Each carrier must exist as a generator or storage_unit at the target bus.
+  # GB-relevant options:
+  #   Generators: wind_onshore, wind_offshore, solar_pv, nuclear, biomass
+  #   Storage:    battery
+  technology_palette:
+    - wind_onshore
+    - wind_offshore
+    - solar_pv
+    - battery
+
+  # Whether PPA capacities are optimisable (True) or fixed to zero (False).
+  ppa_extendable: true
+
+  # ── PPA capital costs (£/MW/year, annualised) ──────────────────────────
+  # Override the capital_cost copied from existing (already-built) generators,
+  # which is typically 0. Without these overrides, the optimizer builds
+  # unlimited PPA capacity at zero cost.
+  # Values below are approximate 2030 GB new-build costs.
+  ppa_capital_costs:
+    wind_onshore:  100000   # ~£100k/MW/yr
+    wind_offshore: 150000   # ~£150k/MW/yr
+    solar_pv:       60000   # ~£60k/MW/yr
+    battery:        80000   # ~£80k/MW/yr (4h duration)
+
+  # ── CFE target ───────────────────────────────────────────────────────────
+  # Hourly CFE matching targets to run (as percentages; produces one output
+  # file per target via the cfe_scenario Snakemake rule).
+  cfe_targets:
+    - 80
+    - 90
+    - 100
+
+  # Maximum annual export back to grid as a fraction of C&I annual demand.
+  # 1.0 = C&I may export up to 100% of its annual demand.
+  max_excess_export: 1.0
+
+  # ── Iterative solver settings ────────────────────────────────────────────
+  # The GridCFE term makes the CFE constraint non-convex; it is linearised
+  # by iteration. Typically converges in 2–4 iterations.
+  max_iterations: 100
+  convergence_tol: 0.01   # stop when |delta GridCFE.sum()| < this value
