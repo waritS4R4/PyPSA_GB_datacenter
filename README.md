@@ -1,3 +1,4 @@
+# This is the copy of PyPSA repo form PyPSA-GB to work on ONLY, not to bw published #
 # PyPSA-GB
 
 PyPSA-GB is an open-source electricity system model for Great Britain, built on PyPSA (Python for Power Systems Analysis). It provides detailed power system optimization for both historical analysis and future scenario planning.
