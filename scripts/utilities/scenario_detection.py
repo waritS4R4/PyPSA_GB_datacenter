@@ -252,11 +252,20 @@ def check_cutout_availability(year):
     Returns:
         bool: True if cutout exists, False otherwise
     """
-    # Default cutout location
-    cutout_path = Path("resources/atlite") / f"uk-{year}.nc"
+
+    # Old version - only check for cutout from signle path
+    # # Default cutout location
+    # cutout_path = Path("resources/atlite") / f"uk-{year}.nc"
+
+    cutout_paths = [
+        Path("resources/atlite/cutouts") / f"uk-{year}.nc",
+        Path("resources/atlite") / f"uk-{year}.nc",
+        Path("data/atlite") / f"uk-{year}.nc",
+    ]
     
-    if cutout_path.exists():
-        return True
+    for cutout_path in cutout_paths:
+        if cutout_path.exists():
+            return True
     
     # Alternative location
     alt_cutout_path = Path("data/atlite") / f"uk-{year}.nc"
@@ -327,14 +336,31 @@ def validate_all_active_scenarios(config_path, scenarios_path, check_files=True,
             if verbose:
                 for warn in warnings:
                     print(f"  - Warning: {warn}")
-                    
-        # File checks (basic implementation)
+        
+        # Old version of file checks - inconsistent with renewable eyar = weather cutout for future scenarios
+        # # File checks (basic implementation)
+        # if check_files:
+        #     # Check cutout
+        #     year = scenario_config.get("modelled_year") or scenario_config.get("year")
+        #     if year and not check_cutout_availability(year):
+        #         if verbose:
+        #             print(f"  - ERROR: Weather cutout for year {year} not found")
+        #         total_errors += 1
+        
+        # File checks
         if check_files:
-            # Check cutout
-            year = scenario_config.get("modelled_year") or scenario_config.get("year")
-            if year and not check_cutout_availability(year):
+            # Historical scenarios use modelled_year/year as the weather cutout year.
+            # Future scenarios use renewables_year as the weather cutout year.
+            modelled_year = scenario_config.get("modelled_year") or scenario_config.get("year")
+
+            if is_historical_scenario(modelled_year):
+                cutout_year = modelled_year
+            else:
+                cutout_year = scenario_config.get("renewables_year")
+
+            if cutout_year and not check_cutout_availability(cutout_year):
                 if verbose:
-                    print(f"  - ERROR: Weather cutout for year {year} not found")
+                    print(f"  - ERROR: Weather cutout for year {cutout_year} not found")
                 total_errors += 1
 
     return {

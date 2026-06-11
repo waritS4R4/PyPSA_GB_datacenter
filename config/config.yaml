@@ -56,12 +56,13 @@ run_scenarios:
   # - HT30_event_response
 
   # ─── Tutorial scenarios used in documentation ───
-  - Historical_2015_reduced
-  - Historical_2023_etys
-  - HT35_clustered
-  - EE50_clustered
-  - HT35_flex
-  - HT30_event_response
+  # - Historical_2015_reduced
+  # - Historical_2023_etys
+  # - HT35_clustered
+  # - EE50_clustered
+  # - HT35_flex
+  # - HT30_event_response
+  - HT30_zonal_no_flex
 
   # ─── Aggregation test (run both to compare generator/component counts) ───
   # - Test_Agg_Historical        # REPD path: renewable + component agg ON

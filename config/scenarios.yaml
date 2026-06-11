@@ -755,6 +755,46 @@ Test_NoAgg_Future:
     end: "2035-01-01 05:00"
 
 # ══════════════════════════════════════════════════════════════════════════════
+# CUSTOM SCENARIOS (for specific analyses, not included in automated tests)
+# ══════════════════════════════════════════════════════════════════════════════
+
+# network focusing on data center integration
+HT30_zonal_no_flex:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Zonal"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  # profile_year: 2030        # Optional: 2010 or 2050 (auto-selects 2050 for 2030)
+  # solve_period:
+  #   enabled: false
+  demand_disaggregation:
+    enabled: false
+    components:
+      - name: "electric_vehicles"
+        allocation_method: "fes_gsp"
+        use_fes_fraction: true
+  demand_flexibility:
+    enabled: false
+    heat_pumps:
+      enabled: false
+    electric_vehicles:
+      enabled: false
+    event_response:
+      enabled: false
+      event_window: ["17:00", "19:00"]  # Realistic 2-hour evening peak window
+      marginal_cost: 40.0               # Competitive with storage+interconnectors
+  clustering:
+    preset: kmeans_10
+  component_aggregation:
+    enabled: true
+    include_storage_units: true
+    include_loads: true
+
+# ══════════════════════════════════════════════════════════════════════════════
 # TEMPLATES (copy and modify for new scenarios)
 # ══════════════════════════════════════════════════════════════════════════════
 #
