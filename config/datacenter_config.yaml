@@ -1,0 +1,16 @@
+datacenters:
+  enabled: true
+
+  sites_file: resources/datacenters/dc_parameters.csv
+
+  defaults:
+    profile_shape: baseload
+    clean_techs: []
+    storage_techs: []
+    extendable: true
+    subtract_from_grid_load: true
+
+  flexibility:
+    spatial_shifting: true
+    temporal_shifting: true
+    flex_pct: 20

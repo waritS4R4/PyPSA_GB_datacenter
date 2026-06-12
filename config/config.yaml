@@ -63,6 +63,8 @@ run_scenarios:
   # - HT35_flex
   # - HT30_event_response
   - HT30_zonal_no_flex
+  - HT30_zonal_no_flex_dc #add dcs to network without spatio/temporal flexbility
+  # - HT30_zonal_flex_dc  #with spatio/temporal flexbility
 
   # ─── Aggregation test (run both to compare generator/component counts) ───
   # - Test_Agg_Historical        # REPD path: renewable + component agg ON

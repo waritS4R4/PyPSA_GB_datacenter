@@ -13,6 +13,14 @@ import numpy as np
 import yaml
 from scripts.utilities.logging_config import setup_logging
 
+# Added sections
+import sys
+
+PROJECT_ROOT = Path("/localdisk/home/s2748442")
+sys.path.insert(0, str(PROJECT_ROOT))
+
+from pypsa_datacenter.constraints import build_extra_functionality
+
 # Fast I/O for network loading/saving
 from scripts.utilities.network_io import load_network, save_network
 
@@ -625,6 +633,56 @@ if __name__ == "__main__":
         solver_name = snakemake.params.solver
         solver_options = snakemake.params.solver_options
         scenario_id = scenario_config.get('scenario_id', snakemake.wildcards.scenario)
+
+        # Added section: Configure solver
+        # Data-centre extra functionality
+        dc_extra_functionality = None
+
+        if hasattr(snakemake.input, "dc_config"):
+            with open(snakemake.input.dc_config, "r") as f:
+                dc_config = yaml.safe_load(f).get("datacenters", {})
+
+            if dc_config.get("enabled", False):
+                dc_table = pd.read_csv(dc_config["sites_file"])
+                dc_names = dc_table["name"].tolist()
+
+                flex = dc_config.get("flexibility", {})
+
+                if flex.get("enabled", False):
+                    defaults = dc_config.get("defaults", {})
+
+                    storage_techs = defaults.get("storage_techs", [])
+                    storage_charge_techs = []
+                    storage_discharge_techs = []
+
+                    if "battery" in storage_techs:
+                        storage_charge_techs.append("battery charger")
+                        storage_discharge_techs.append("battery discharger")
+
+                    if "hydrogen" in storage_techs:
+                        storage_charge_techs.append("H2 Electrolysis")
+                        storage_discharge_techs.append("H2 Fuel Cell")
+
+                    dc_extra_functionality = build_extra_functionality(
+                        dc_names=dc_names,
+                        policy=flex.get("policy", "ref"),
+                        penetration=float(flex.get("penetration", 0.0)),
+                        flexibility_pct=float(flex.get("flex_pct", 0.0)),
+                        clean_techs=defaults.get("clean_techs", []),
+                        storage_charge_techs=storage_charge_techs,
+                        storage_discharge_techs=storage_discharge_techs,
+                        spatial_shifting=flex.get("spatial_shifting", False),
+                        temporal_shifting=flex.get("temporal_shifting", False),
+                        netshift_zero=flex.get("net_spatial_shift_zero", False),
+                        excess_share=float(flex.get("excess_share", 0.0)),
+                        res_techs=defaults.get("clean_techs", []),
+                    )
+
+                    logger.info(f"Data-centre flexibility enabled for: {dc_names}")
+                else:
+                    logger.info("Data centres enabled, but flexibility disabled. Solving rigid DC load.")
+        else:
+            logger.info("No datacenter config passed to solve rule.")
         
         logger.info(f"Scenario: {scenario_id}")
         logger.info(f"Network loaded: {len(network.buses)} buses, {len(network.generators)} generators")
@@ -806,11 +864,22 @@ if __name__ == "__main__":
         
         # Note: skip_objective and track_iterations are PyPSA parameters, NOT solver options
         # They should not be passed in solver_options to avoid Gurobi errors
-        status, termination_condition = network.optimize(
-            solver_name=solver_name,
-            solver_options=solver_options
-        )
-        
+        # status, termination_condition = network.optimize(
+        #     solver_name=solver_name,
+        #     solver_options=solver_options
+        # )
+
+        # Added section; replacing old optimization
+        optimize_kwargs = {
+            "solver_name": solver_name,
+            "solver_options": solver_options,
+        }
+
+        if dc_extra_functionality is not None:
+            optimize_kwargs["extra_functionality"] = dc_extra_functionality
+
+        status, termination_condition = network.optimize(**optimize_kwargs)
+
         solve_time = time.time() - solve_start
         
         logger.info(f"Optimization completed in {solve_time:.2f} seconds")

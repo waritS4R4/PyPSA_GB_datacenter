@@ -390,3 +390,129 @@ demand_flexibility:
     max_reduction_fraction: 0.10      # Fallback: max demand reduction per event (10%)
     marginal_cost: 100.0              # DSR incentive payment (£/MWh) - high cost = only dispatch if needed
     winter_months: [10, 11, 12, 1, 2, 3]  # Oct-Mar for winter mode
+
+# ──────────────────────────────────────────────────────────────────────────────
+# DATA CENTRES
+# ──────────────────────────────────────────────────────────────────────────────
+#
+# Data centres are added as subnetworks connected to the main PyPSA-GB network.
+#
+# Each data centre consists of:
+#   - Dedicated DC bus
+#   - Load
+#   - Optional behind-the-meter renewables
+#   - Optional storage
+#   - Optional temporal flexibility (DSM)
+#   - Optional spatial flexibility (workload migration)
+#
+# Site-specific parameters are stored in:
+#   resources/datacenters/dc_parameters.csv
+#
+# Required CSV columns:
+#   name         : unique DC identifier
+#   load_mw      : nominal IT load [MW]
+#
+# For Zonal networks:
+#   grid_bus     : zonal bus to connect to
+#
+# For Reduced / ETYS networks:
+#   lat, lon     : used to find nearest network bus
+#
+# Example:
+#   name,grid_bus,lat,lon,load_mw
+#   DC_SCT,Bus_SCT,55.95,-3.20,300
+#   DC_LDN,Bus_LDN,51.50,-0.12,500
+#
+# ──────────────────────────────────────────────────────────────────────────────
+
+datacenters:
+
+  # Enable/disable all data centre modelling
+  enabled: true
+
+  # CSV containing site locations and capacities
+  sites_file: resources/datacenters/dc_parameters.csv
+
+  defaults:
+
+    # Demand profile type
+    #
+    # Options:
+    #   baseload   -> constant demand
+    #   industrial -> industrial-style profile (UKPN data)
+    #   custom     -> load profile supplied separately
+    #
+    profile_shape: baseload
+
+    # Behind-the-meter renewable technologies
+    #
+    # Options:
+    #   []
+    #   [onwind]
+    #   [solar]
+    #   [onwind, solar]
+    #
+    clean_techs: []
+
+    # Behind-the-meter storage technologies
+    #
+    # Options:
+    #   []
+    #   [battery]
+    #   [hydrogen]
+    #   [battery, hydrogen]
+    #
+    storage_techs: [solar battery]   # this is a defualt from add data center function, can be overridden in scenarios.yaml
+
+    # Allow renewable/storage capacities
+    # to be optimised by PyPSA
+    #
+    # true  -> p_nom/e_nom extendable
+    # false -> fixed capacities
+    #
+    extendable: false
+
+    # If true:
+    #   DC load is removed from the original
+    #   grid demand and modelled separately.
+    #
+    # If false:
+    #   DC load is added on top of existing demand.
+    #
+    subtract_from_grid_load: false
+
+  flexibility:
+
+    # Master flexibility switch
+    #
+    # false -> rigid data centres
+    # true  -> enable flexibility options below
+    #
+    enabled: false
+
+    # Temporal workload shifting
+    #
+    # Implemented using DSM stores
+    #
+    temporal_shifting: false
+
+    # Spatial workload migration
+    #
+    # Creates complete directed graph:
+    #
+    # N DCs → N × (N-1) virtual links
+    #
+    spatial_shifting: false
+
+    # Maximum workload that may be shifted
+    # from nominal demand [%]
+    #
+    flex_pct: 20
+
+    # Enforce:
+    #
+    # Σ spatial exports = Σ spatial imports
+    #
+    # across the full optimisation horizon
+    #
+    net_spatial_shift_zero: true
