@@ -357,6 +357,7 @@ include: "rules/generators.smk"           # Generator integration (DUKES/REPD/FE
 include: "rules/storage.smk"              # Energy storage integration (battery, pumped hydro, CAES, LAES)
 include: "rules/hydrogen.smk"             # Hydrogen system (electrolysis, H2 storage, H2 turbines)
 include: "rules/interconnectors.smk"      # Cross-border interconnections
+include: "rules/datacenter.smk"           # Datacenter integration and flexibility
 include: "rules/solve.smk"                # Network finalization and optimization
 include: "rules/analysis.smk"             # Post-solve analysis: spatial plots, dashboards, notebooks
 

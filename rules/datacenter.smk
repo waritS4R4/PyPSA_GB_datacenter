@@ -7,6 +7,10 @@
 #   2. Demand disaggregation ()
 #   3. Demand-side flexibility (V1G/V2G, thermal storage, DR)
 
+# ──────────────────────────────────────────────────────────────────────────────
+# Datacenter Helper Functions
+# ──────────────────────────────────────────────────────────────────────────────
+# get data center configuration
 def get_datacenter_config(scenario):
     return scenarios.get(scenario, {}).get("datacenters", config.get("datacenters", {}))
 
@@ -26,6 +30,39 @@ def get_datacenter_names(scenario):
         return []
     return [dc["name"] for dc in dc_config.get("sites", [])]
 
+
+def is_clustering_enabled_for_datacenter(scenario):
+    """Match clustering enablement logic used elsewhere in workflow."""
+    clustering_config = scenarios.get(scenario, {}).get("clustering", None)
+    if isinstance(clustering_config, str):
+        return True
+    if isinstance(clustering_config, dict):
+        if "enabled" in clustering_config:
+            return clustering_config["enabled"]
+        return "method" in clustering_config or "preset" in clustering_config
+    return False
+
+
+def get_datacenter_input_network(wildcards):
+    """Add datacenters to the complete network used before finalization/solve."""
+    scenario = wildcards.scenario
+    if is_clustering_enabled_for_datacenter(scenario):
+        return (
+            f"{resources_path}/network/"
+            f"{scenario}_network_clustered_demand_renewables_thermal_generators_storage_hydrogen_interconnectors.nc"
+        )
+    return (
+        f"{resources_path}/network/"
+        f"{scenario}_network_demand_renewables_thermal_generators_storage_hydrogen_interconnectors.nc"
+    )
+
+# ──────────────────────────────────────────────────────────────────────────────
+# First workflow for 
+# 1. build load profile
+# 2. integrate data center
+# 3. buil dc flexibility
+# 4. Finalized dc
+# ──────────────────────────────────────────────────────────────────────────────
 
 rule build_datacenter_profiles:
     """
@@ -168,16 +205,21 @@ rule finalize_datacenters:
         "../scripts/datacenters/finalize_datacenters.py"
 
 
+# ──────────────────────────────────────────────────────────────────────────────
+# Separate second workflow for build dc only
+# ──────────────────────────────────────────────────────────────────────────────
+
 # rule for creating DC subnetwork
 rule build_datacenter_subnetwork:
     input:
-        network=f"{resources_path}/network/{{scenario}}_network_demand.pkl",
-        dc_config="config/datacenters_config.yaml"
+        network=get_datacenter_input_network
     output:
         network=f"{resources_path}/network/{{scenario}}_network_datacenters.nc"
+    params:
+        dc_config=lambda w: get_datacenter_config(w.scenario)
     conda:
         "../envs/pypsa-gb.yaml"
     log:
         "logs/datacenters/build_datacenter_subnetwork_{scenario}.log"
     script:
-        "../scripts/datacenters/build_datacenter_subnetwork.py"
+        "../scripts/datacenter/build_datacenter.py"

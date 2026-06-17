@@ -84,6 +84,11 @@ def _regex_from_list(items):
 
 SCENARIO_REGEX = _regex_from_list(_run_ids)
 
+
+def _is_datacenter_enabled(scenario_id):
+    """Check if datacenters are enabled for a scenario."""
+    return _scenarios.get(scenario_id, {}).get("datacenters", {}).get("enabled", False)
+
 def _is_clustering_enabled(scenario_id):
     """
     Determine if clustering is enabled for a scenario.
@@ -144,9 +149,13 @@ rule finalize_network:
     """
     input:
         network=lambda wildcards: (
-            _clustered_network_output(wildcards.scenario)
-            if _is_clustering_enabled(wildcards.scenario)
-            else f"{resources_path}/network/{wildcards.scenario}_network_demand_renewables_thermal_generators_storage_hydrogen_interconnectors.nc"
+            f"{resources_path}/network/{wildcards.scenario}_network_datacenters.nc"
+            if _is_datacenter_enabled(wildcards.scenario)
+            else (
+                _clustered_network_output(wildcards.scenario)
+                if _is_clustering_enabled(wildcards.scenario)
+                else f"{resources_path}/network/{wildcards.scenario}_network_demand_renewables_thermal_generators_storage_hydrogen_interconnectors.nc"
+            )
         )
     output:
         network=f"{resources_path}/network/{{scenario}}.nc",

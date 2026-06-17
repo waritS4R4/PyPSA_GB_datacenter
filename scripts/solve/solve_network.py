@@ -637,52 +637,49 @@ if __name__ == "__main__":
         # Added section: Configure solver
         # Data-centre extra functionality
         dc_extra_functionality = None
+        dc_config = scenario_config.get("datacenters", {})
 
-        if hasattr(snakemake.input, "dc_config"):
-            with open(snakemake.input.dc_config, "r") as f:
-                dc_config = yaml.safe_load(f).get("datacenters", {})
+        if dc_config.get("enabled", False):
+            dc_table = pd.read_csv(dc_config["sites_file"])
+            dc_names = dc_table["name"].tolist()
 
-            if dc_config.get("enabled", False):
-                dc_table = pd.read_csv(dc_config["sites_file"])
-                dc_names = dc_table["name"].tolist()
+            flex = dc_config.get("flexibility", {})
 
-                flex = dc_config.get("flexibility", {})
+            if flex.get("enabled", False):
+                defaults = dc_config.get("defaults", {})
 
-                if flex.get("enabled", False):
-                    defaults = dc_config.get("defaults", {})
+                storage_techs = defaults.get("storage_techs", [])
+                storage_charge_techs = []
+                storage_discharge_techs = []
 
-                    storage_techs = defaults.get("storage_techs", [])
-                    storage_charge_techs = []
-                    storage_discharge_techs = []
+                if "battery" in storage_techs:
+                    storage_charge_techs.append("battery charger")
+                    storage_discharge_techs.append("battery discharger")
 
-                    if "battery" in storage_techs:
-                        storage_charge_techs.append("battery charger")
-                        storage_discharge_techs.append("battery discharger")
+                if "hydrogen" in storage_techs:
+                    storage_charge_techs.append("H2 Electrolysis")
+                    storage_discharge_techs.append("H2 Fuel Cell")
 
-                    if "hydrogen" in storage_techs:
-                        storage_charge_techs.append("H2 Electrolysis")
-                        storage_discharge_techs.append("H2 Fuel Cell")
+                dc_extra_functionality = build_extra_functionality(
+                    dc_names=dc_names,
+                    policy=flex.get("policy", "ref"),
+                    penetration=float(flex.get("penetration", 0.0)),
+                    flexibility_pct=float(flex.get("flex_pct", 0.0)),
+                    clean_techs=defaults.get("clean_techs", []),
+                    storage_charge_techs=storage_charge_techs,
+                    storage_discharge_techs=storage_discharge_techs,
+                    spatial_shifting=flex.get("spatial_shifting", False),
+                    temporal_shifting=flex.get("temporal_shifting", False),
+                    netshift_zero=flex.get("net_spatial_shift_zero", False),
+                    excess_share=float(flex.get("excess_share", 0.0)),
+                    res_techs=defaults.get("clean_techs", []),
+                )
 
-                    dc_extra_functionality = build_extra_functionality(
-                        dc_names=dc_names,
-                        policy=flex.get("policy", "ref"),
-                        penetration=float(flex.get("penetration", 0.0)),
-                        flexibility_pct=float(flex.get("flex_pct", 0.0)),
-                        clean_techs=defaults.get("clean_techs", []),
-                        storage_charge_techs=storage_charge_techs,
-                        storage_discharge_techs=storage_discharge_techs,
-                        spatial_shifting=flex.get("spatial_shifting", False),
-                        temporal_shifting=flex.get("temporal_shifting", False),
-                        netshift_zero=flex.get("net_spatial_shift_zero", False),
-                        excess_share=float(flex.get("excess_share", 0.0)),
-                        res_techs=defaults.get("clean_techs", []),
-                    )
-
-                    logger.info(f"Data-centre flexibility enabled for: {dc_names}")
-                else:
-                    logger.info("Data centres enabled, but flexibility disabled. Solving rigid DC load.")
+                logger.info(f"Data-centre flexibility enabled for: {dc_names}")
+            else:
+                logger.info("Data centres enabled, but flexibility disabled. Solving rigid DC load.")
         else:
-            logger.info("No datacenter config passed to solve rule.")
+            logger.info("Data centres are disabled in scenario configuration.")
         
         logger.info(f"Scenario: {scenario_id}")
         logger.info(f"Network loaded: {len(network.buses)} buses, {len(network.generators)} generators")

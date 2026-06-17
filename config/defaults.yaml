@@ -479,7 +479,7 @@ datacenters:
     # If false:
     #   DC load is added on top of existing demand.
     #
-    subtract_from_grid_load: false
+    subtract_from_grid_load: true
 
   flexibility:
 

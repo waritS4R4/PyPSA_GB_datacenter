@@ -62,9 +62,13 @@ run_scenarios:
   # - EE50_clustered
   # - HT35_flex
   # - HT30_event_response
-  - HT30_zonal_no_flex
-  - HT30_zonal_no_flex_dc #add dcs to network without spatio/temporal flexbility
+
+  
+  # ─── Customised scenarios used in documentation ───
+  # - HT30_zonal_no_flex
+  # - HT30_zonal_no_flex_dc #add dcs to network without spatio/temporal flexbility
   # - HT30_zonal_flex_dc  #with spatio/temporal flexbility
+   - HT35_zonal_dc  #with data center integration
 
   # ─── Aggregation test (run both to compare generator/component counts) ───
   # - Test_Agg_Historical        # REPD path: renewable + component agg ON

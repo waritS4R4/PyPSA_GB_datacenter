@@ -818,6 +818,7 @@ HT30_zonal_no_flex_dc:
   datacenters:
     enabled: true
 
+  # configure demand flexibility (disabled for this scenario)
   demand_flexibility:
     enabled: false
     heat_pumps:
@@ -834,6 +835,20 @@ HT30_zonal_no_flex_dc:
     enabled: true
     include_storage_units: true
     include_loads: true
+
+# integrate data center to ht35 exmaple network
+HT35_zonal_dc:
+  description: "FES 2024 Holistic Transition 2035 - Zonal Network"
+  modelled_year: 2035
+  FES_year: 2024
+  FES_scenario: "Holistic Transition"
+  renewables_year: 2020
+  demand_year: 2015
+  network_model: "Zonal"
+
+  # enable data center integration
+  datacenters:
+    enabled: true
 
 # ══════════════════════════════════════════════════════════════════════════════
 # TEMPLATES (copy and modify for new scenarios)
