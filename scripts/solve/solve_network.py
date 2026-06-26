@@ -644,11 +644,24 @@ if __name__ == "__main__":
             dc_names = dc_table["name"].tolist()
 
             flex = dc_config.get("flexibility", {})
+            
+            # debugging
+            print("dc_config =", dc_config)
+            print("flex =", flex)
+            print("type(flex) =", type(flex))
 
-            if flex.get("enabled", False):
+            if (
+                flex.get("enabled", False)
+                and (
+                    flex.get("spatial_shifting", False)
+                    or flex.get("temporal_shifting", False)
+                )
+            ):
+
                 defaults = dc_config.get("defaults", {})
 
                 storage_techs = defaults.get("storage_techs", [])
+
                 storage_charge_techs = []
                 storage_discharge_techs = []
 
@@ -659,6 +672,12 @@ if __name__ == "__main__":
                 if "hydrogen" in storage_techs:
                     storage_charge_techs.append("H2 Electrolysis")
                     storage_discharge_techs.append("H2 Fuel Cell")
+                
+                # debugging 
+                print("DC flexibility enabled")
+                print("Spatial:", flex.get("spatial_shifting", False))
+                print("Temporal:", flex.get("temporal_shifting", False))
+                print("DC names:", dc_names)
 
                 dc_extra_functionality = build_extra_functionality(
                     dc_names=dc_names,

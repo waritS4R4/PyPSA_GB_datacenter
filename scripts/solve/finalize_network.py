@@ -175,6 +175,244 @@ def generate_network_summary(network, scenario_config, output_path):
         summary_lines.append(f"Total demand: {total_demand:,.0f} MWh")
         summary_lines.append(f"Peak demand: {peak_demand:,.0f} MW")
     summary_lines.append("")
+
+    # Data centres
+    summary_lines.append("DATA CENTRE INFORMATION")
+    summary_lines.append("-" * 80)
+
+    # dc_buses = network.buses[
+    #     network.buses.index.astype(str).str.startswith("datacenter_")
+    # ]
+
+    # only check dc bus not dsm bus
+    all_dc_like_buses = network.buses[
+        network.buses.index.astype(str).str.startswith("datacenter_")
+    ]
+
+    dc_buses = all_dc_like_buses[
+        ~all_dc_like_buses.index.astype(str).str.contains("DSM", case=False, regex=False)
+    ]
+
+    dsm_buses = all_dc_like_buses[
+        all_dc_like_buses.index.astype(str).str.contains("DSM", case=False, regex=False)
+    ]
+
+    dc_loads = network.loads[
+        network.loads.index.astype(str).str.startswith("datacenter_")
+        | network.loads.bus.astype(str).str.startswith("datacenter_")
+    ]
+
+    dc_generators = network.generators[
+        network.generators.index.astype(str).str.startswith("datacenter_")
+        | network.generators.bus.astype(str).str.startswith("datacenter_")
+    ]
+
+    dc_links = network.links[
+        network.links.index.astype(str).str.contains("datacenter_", regex=False)
+        | network.links.bus0.astype(str).str.contains("datacenter_", regex=False)
+        | network.links.bus1.astype(str).str.contains("datacenter_", regex=False)
+    ]
+
+    if len(dc_buses) == 0 and len(dc_loads) == 0 and len(dc_links) == 0:
+        summary_lines.append("  No data centres found")
+    else:
+        summary_lines.append(f"  Data centre buses:      {len(dc_buses):,}")
+        summary_lines.append(f"  Data centre loads:      {len(dc_loads):,}")
+        summary_lines.append(f"  Data centre generators: {len(dc_generators):,}")
+        summary_lines.append(f"  Data centre links:      {len(dc_links):,}")
+        summary_lines.append("")
+
+        # Total and peak data centre demand
+        if len(dc_loads) > 0:
+            dc_load_names = dc_loads.index.intersection(network.loads_t.p_set.columns)
+
+            if len(dc_load_names) > 0:
+                dc_load_ts = network.loads_t.p_set[dc_load_names]
+
+                dc_total_demand = dc_load_ts.sum().sum()
+                dc_peak_demand = dc_load_ts.sum(axis=1).max()
+
+                summary_lines.append(f"  Total data centre demand: {dc_total_demand:,.0f} MWh")
+                summary_lines.append(f"  Peak data centre demand:  {dc_peak_demand:,.0f} MW")
+            elif "p_set" in dc_loads.columns:
+                dc_static_load = pd.to_numeric(dc_loads["p_set"], errors="coerce").fillna(0)
+                summary_lines.append(f"  Static data centre load:  {dc_static_load.sum():,.0f} MW")
+            else:
+                summary_lines.append("  Data centre demand time series not found")
+
+            summary_lines.append("")
+
+        # Data centre bus-to-grid-bus mapping
+        summary_lines.append("  Data centre grid-bus connections:")
+
+        dc_grid_mapping = []
+
+        for dc_bus in dc_buses.index:
+            connected_links = dc_links[
+                (dc_links.bus0.astype(str) == str(dc_bus))
+                | (dc_links.bus1.astype(str) == str(dc_bus))
+            ]
+
+            grid_buses = set()
+
+            for _, link in connected_links.iterrows():
+                bus0 = str(link["bus0"])
+                bus1 = str(link["bus1"])
+
+                if bus0 == str(dc_bus) and not bus1.startswith("datacenter_"):
+                    grid_buses.add(bus1)
+
+                if bus1 == str(dc_bus) and not bus0.startswith("datacenter_"):
+                    grid_buses.add(bus0)
+
+            if len(grid_buses) == 0:
+                connected_grid_bus = "NOT FOUND"
+            else:
+                connected_grid_bus = ", ".join(sorted(grid_buses))
+
+            # Optional coordinates
+            if "x" in network.buses.columns and "y" in network.buses.columns:
+                dc_x = network.buses.at[dc_bus, "x"]
+                dc_y = network.buses.at[dc_bus, "y"]
+            else:
+                dc_x = "N/A"
+                dc_y = "N/A"        # DSM bus connections
+        if len(dsm_buses) > 0:
+            summary_lines.append("")
+            summary_lines.append("  DSM bus connections:")
+
+            for dsm_bus in dsm_buses.index:
+                links_here = dc_links[
+                    (dc_links.bus0.astype(str) == str(dsm_bus))
+                    | (dc_links.bus1.astype(str) == str(dsm_bus))
+                ]
+
+                connected_buses = set()
+
+                for _, link in links_here.iterrows():
+                    bus0 = str(link["bus0"])
+                    bus1 = str(link["bus1"])
+
+                    if bus0 == str(dsm_bus):
+                        connected_buses.add(bus1)
+                    if bus1 == str(dsm_bus):
+                        connected_buses.add(bus0)
+
+                if len(connected_buses) == 0:
+                    connected_to = "ISOLATED"
+                else:
+                    connected_to = ", ".join(sorted(connected_buses))
+
+                summary_lines.append(
+                    f"    {dsm_bus:30s} -> {connected_to:30s} links={len(links_here)}"
+                )
+
+            dc_grid_mapping.append(
+                {
+                    "datacenter_bus": dc_bus,
+                    "connected_grid_bus": connected_grid_bus,
+                    "number_of_links": len(connected_links),
+                    "x": dc_x,
+                    "y": dc_y,
+                }
+            )
+
+        if len(dc_grid_mapping) > 0:
+            mapping_df = pd.DataFrame(dc_grid_mapping)
+
+            for _, row in mapping_df.iterrows():
+                summary_lines.append(
+                    f"    {row['datacenter_bus']:30s} -> "
+                    f"{row['connected_grid_bus']:15s} "
+                    f"links={row['number_of_links']}, "
+                    f"x={row['x']}, y={row['y']}"
+                )
+        else:
+            summary_lines.append("    No data centre grid-bus mappings found")
+
+        summary_lines.append("")
+
+        # DSM bus connections
+        if len(dsm_buses) > 0:
+            summary_lines.append("")
+            summary_lines.append("  DSM bus connections:")
+
+            for dsm_bus in dsm_buses.index:
+                links_here = dc_links[
+                    (dc_links.bus0.astype(str) == str(dsm_bus))
+                    | (dc_links.bus1.astype(str) == str(dsm_bus))
+                ]
+
+                connected_buses = set()
+
+                for _, link in links_here.iterrows():
+                    bus0 = str(link["bus0"])
+                    bus1 = str(link["bus1"])
+
+                    if bus0 == str(dsm_bus):
+                        connected_buses.add(bus1)
+                    if bus1 == str(dsm_bus):
+                        connected_buses.add(bus0)
+
+                if len(connected_buses) == 0:
+                    connected_to = "ISOLATED"
+                else:
+                    connected_to = ", ".join(sorted(connected_buses))
+
+                summary_lines.append(
+                    f"    {dsm_bus:30s} -> {connected_to:30s} links={len(links_here)}"
+                )
+
+        # Data centre load details
+        if len(dc_loads) > 0:
+            summary_lines.append("  Data centre loads:")
+
+            for load_name, load in dc_loads.iterrows():
+                load_bus = load.get("bus", "N/A")
+                carrier = load.get("carrier", "N/A")
+
+                if load_name in network.loads_t.p_set.columns:
+                    peak_load = network.loads_t.p_set[load_name].max()
+                    total_load = network.loads_t.p_set[load_name].sum()
+
+                    summary_lines.append(
+                        f"    {load_name:30s} "
+                        f"bus={load_bus:20s} "
+                        f"carrier={carrier:15s} "
+                        f"peak={peak_load:,.2f} MW "
+                        f"total={total_load:,.2f} MWh"
+                    )
+                else:
+                    p_set = load.get("p_set", "N/A")
+                    summary_lines.append(
+                        f"    {load_name:30s} "
+                        f"bus={load_bus:20s} "
+                        f"carrier={carrier:15s} "
+                        f"p_set={p_set} MW"
+                    )
+
+            summary_lines.append("")
+
+        # Data centre link details
+        if len(dc_links) > 0:
+            summary_lines.append("  Data centre links:")
+
+            for link_name, link in dc_links.iterrows():
+                bus0 = link.get("bus0", "N/A")
+                bus1 = link.get("bus1", "N/A")
+                carrier = link.get("carrier", "N/A")
+                p_nom = link.get("p_nom", "N/A")
+                extendable = link.get("p_nom_extendable", "N/A")
+
+                summary_lines.append(
+                    f"    {link_name:35s} "
+                    f"{bus0} -> {bus1}, "
+                    f"carrier={carrier}, "
+                    f"p_nom={p_nom}, "
+                    f"extendable={extendable}"
+                )
+
+            summary_lines.append("")
     
     # Generators by carrier
     summary_lines.append("GENERATION CAPACITY BY CARRIER")

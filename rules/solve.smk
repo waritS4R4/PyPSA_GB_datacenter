@@ -68,7 +68,7 @@ def _get_solver_config(scenario_id=None):
     elif solver_name == "highs":
         solver_options = {
             "threads": solver_config.get("threads", 4),
-            "log_to_console": False,
+            "log_to_console": True, #shows solving logs
         }
     else:
         # Generic options for other solvers

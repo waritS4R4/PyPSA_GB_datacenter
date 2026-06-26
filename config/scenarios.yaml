@@ -777,6 +777,7 @@ HT30_zonal_no_flex:
       - name: "electric_vehicles"
         allocation_method: "fes_gsp"
         use_fes_fraction: true
+  
   demand_flexibility:
     enabled: false
     heat_pumps:
@@ -787,15 +788,15 @@ HT30_zonal_no_flex:
       enabled: false
       event_window: ["17:00", "19:00"]  # Realistic 2-hour evening peak window
       marginal_cost: 40.0               # Competitive with storage+interconnectors
-  clustering:
-    preset: kmeans_10
-  component_aggregation:
-    enabled: true
-    include_storage_units: true
-    include_loads: true
+  # clustering:
+  #   preset: kmeans_10
+  # component_aggregation:
+  #   enabled: true
+  #   include_storage_units: true
+  #   include_loads: true
 
 # network focusing on data center integration with dc integration but without dc flexibility
-HT30_zonal_no_flex_dc:
+HT30_zonal_dc_year:
   description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
   modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
   FES_year: 2025
@@ -829,6 +830,426 @@ HT30_zonal_no_flex_dc:
       enabled: false
       event_window: ["17:00", "19:00"]  # Realistic 2-hour evening peak window
       marginal_cost: 40.0               # Competitive with storage+interconnectors
+  
+  solve_period:
+    enabled: false
+    # start: "2030-01-01 00:00"
+    # end: "2030-01-30 00:00"
+
+  # clustering:
+  #   preset: kmeans_10
+  # component_aggregation:
+  #   enabled: true
+  #   include_storage_units: true
+  #   include_loads: true
+
+HT30_zonal_dc_temporal_year:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Zonal"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  # profile_year: 2030        # Optional: 2010 or 2050 (auto-selects 2050 for 2030)
+  # solve_period:
+  #   enabled: false
+  demand_disaggregation:
+    enabled: false
+    components:
+      - name: "electric_vehicles"
+        allocation_method: "fes_gsp"
+        use_fes_fraction: true
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+    flexibility:
+      enabled: true
+      temporal_shifting: true
+
+  # configure demand flexibility (disabled for this scenario)
+  demand_flexibility:
+    enabled: false
+    heat_pumps:
+      enabled: false
+    electric_vehicles:
+      enabled: false
+    event_response:
+      enabled: false
+      event_window: ["17:00", "19:00"]  # Realistic 2-hour evening peak window
+      marginal_cost: 40.0               # Competitive with storage+interconnectors
+  
+  solve_period:
+    enabled: false
+    # start: "2030-01-01 00:00"
+    # end: "2030-01-30 00:00"
+
+HT30_zonal_dc_spatial_year:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Zonal"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  # profile_year: 2030        # Optional: 2010 or 2050 (auto-selects 2050 for 2030)
+  # solve_period:
+  #   enabled: false
+  demand_disaggregation:
+    enabled: false
+    components:
+      - name: "electric_vehicles"
+        allocation_method: "fes_gsp"
+        use_fes_fraction: true
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+    flexibility:
+      enabled: true
+      spatial_shifting: true
+
+  # configure demand flexibility (disabled for this scenario)
+  demand_flexibility:
+    enabled: false
+    heat_pumps:
+      enabled: false
+    electric_vehicles:
+      enabled: false
+    event_response:
+      enabled: false
+      event_window: ["17:00", "19:00"]  # Realistic 2-hour evening peak window
+      marginal_cost: 40.0               # Competitive with storage+interconnectors
+  
+  solve_period:
+    enabled: false
+    # start: "2030-01-01 00:00"
+    # end: "2030-01-30 00:00"
+
+HT30_zonal_dc_both_year:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Zonal"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  # profile_year: 2030        # Optional: 2010 or 2050 (auto-selects 2050 for 2030)
+  # solve_period:
+  #   enabled: false
+  demand_disaggregation:
+    enabled: false
+    components:
+      - name: "electric_vehicles"
+        allocation_method: "fes_gsp"
+        use_fes_fraction: true
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+    flexibility:
+      enabled: true
+      temporal_shifting: true
+      spatial_shifting: true
+
+  # configure demand flexibility (disabled for this scenario)
+  demand_flexibility:
+    enabled: false
+    heat_pumps:
+      enabled: false
+    electric_vehicles:
+      enabled: false
+    event_response:
+      enabled: false
+      event_window: ["17:00", "19:00"]  # Realistic 2-hour evening peak window
+      marginal_cost: 40.0               # Competitive with storage+interconnectors
+  
+  solve_period:
+    enabled: false
+    # start: "2030-01-01 00:00"
+    # end: "2030-01-30 00:00"
+
+
+# network focusing on data center integration with dc integration but without dc flexibility
+HT30_zonal_dc_week:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Zonal"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  # profile_year: 2030        # Optional: 2010 or 2050 (auto-selects 2050 for 2030)
+  # solve_period:
+  #   enabled: false
+  demand_disaggregation:
+    enabled: false
+    components:
+      - name: "electric_vehicles"
+        allocation_method: "fes_gsp"
+        use_fes_fraction: true
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+
+  # configure demand flexibility (disabled for this scenario)
+  demand_flexibility:
+    enabled: false
+    heat_pumps:
+      enabled: false
+    electric_vehicles:
+      enabled: false
+    event_response:
+      enabled: false
+      event_window: ["17:00", "19:00"]  # Realistic 2-hour evening peak window
+      marginal_cost: 40.0               # Competitive with storage+interconnectors
+  
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-01-07 00:00"
+
+  # clustering:
+  #   preset: kmeans_10
+  # component_aggregation:
+  #   enabled: true
+  #   include_storage_units: true
+  #   include_loads: true
+
+HT30_zonal_dc_temporal_week:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Zonal"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  # profile_year: 2030        # Optional: 2010 or 2050 (auto-selects 2050 for 2030)
+  # solve_period:
+  #   enabled: false
+  demand_disaggregation:
+    enabled: false
+    components:
+      - name: "electric_vehicles"
+        allocation_method: "fes_gsp"
+        use_fes_fraction: true
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+    flexibility:
+      enabled: true
+      temporal_shifting: true
+
+  # configure demand flexibility (disabled for this scenario)
+  demand_flexibility:
+    enabled: false
+    heat_pumps:
+      enabled: false
+    electric_vehicles:
+      enabled: false
+    event_response:
+      enabled: false
+      event_window: ["17:00", "19:00"]  # Realistic 2-hour evening peak window
+      marginal_cost: 40.0               # Competitive with storage+interconnectors
+  
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-01-07 00:00"
+
+HT30_zonal_dc_spatial_week:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Zonal"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  # profile_year: 2030        # Optional: 2010 or 2050 (auto-selects 2050 for 2030)
+  # solve_period:
+  #   enabled: false
+  demand_disaggregation:
+    enabled: false
+    components:
+      - name: "electric_vehicles"
+        allocation_method: "fes_gsp"
+        use_fes_fraction: true
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+    flexibility:
+      enabled: true
+      spatial_shifting: true
+
+  # configure demand flexibility (disabled for this scenario)
+  demand_flexibility:
+    enabled: false
+    heat_pumps:
+      enabled: false
+    electric_vehicles:
+      enabled: false
+    event_response:
+      enabled: false
+      event_window: ["17:00", "19:00"]  # Realistic 2-hour evening peak window
+      marginal_cost: 40.0               # Competitive with storage+interconnectors
+  
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-01-07 00:00"
+
+HT30_zonal_dc_both_week:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Zonal"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  # profile_year: 2030        # Optional: 2010 or 2050 (auto-selects 2050 for 2030)
+  # solve_period:
+  #   enabled: false
+  demand_disaggregation:
+    enabled: false
+    components:
+      - name: "electric_vehicles"
+        allocation_method: "fes_gsp"
+        use_fes_fraction: true
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+    flexibility:
+      enabled: true
+      temporal_shifting: true
+      spatial_shifting: true
+
+  # configure demand flexibility (disabled for this scenario)
+  demand_flexibility:
+    enabled: false
+    heat_pumps:
+      enabled: false
+    electric_vehicles:
+      enabled: false
+    event_response:
+      enabled: false
+      event_window: ["17:00", "19:00"]  # Realistic 2-hour evening peak window
+      marginal_cost: 40.0               # Competitive with storage+interconnectors
+  
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-01-07 00:00"
+
+HT30_zonal_flex_dc_spatial:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Zonal"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  # profile_year: 2030        # Optional: 2010 or 2050 (auto-selects 2050 for 2030)
+  # solve_period:
+  #   enabled: false
+  demand_disaggregation:
+    enabled: false
+    components:
+      - name: "electric_vehicles"
+        allocation_method: "fes_gsp"
+        use_fes_fraction: true
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+
+    flexibility:
+    enabled: true
+
+    temporal_shifting: false
+
+    spatial_shifting: true
+
+    flex_pct: 20
+
+    net_spatial_shift_zero: true
+
+  # configure demand flexibility (disabled for this scenario)
+  demand_flexibility:
+    enabled: false
+    heat_pumps:
+      enabled: false
+    electric_vehicles:
+      enabled: false
+    event_response:
+      enabled: false
+      event_window: ["17:00", "19:00"]  # Realistic 2-hour evening peak window
+      marginal_cost: 40.0               # Competitive with storage+interconnectors
+  clustering:
+    preset: kmeans_10
+  component_aggregation:
+    enabled: true
+    include_storage_units: true
+    include_loads: true
+
+# both flexibility modes enabled (temporal + spatial) for data centers, but no event response flexibility
+HT30_zonal_flex_dc_both:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Zonal"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  # profile_year: 2030        # Optional: 2010 or 2050 (auto-selects 2050 for 2030)
+  # solve_period:
+  #   enabled: false
+  demand_disaggregation:
+    enabled: false
+    components:
+      - name: "electric_vehicles"
+        allocation_method: "fes_gsp"
+        use_fes_fraction: true
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+
+    flexibility:
+    enabled: true
+
+    temporal_shifting: true
+
+    spatial_shifting: true
+
+    flex_pct: 20
+
+    net_spatial_shift_zero: true
+
+  # configure demand flexibility (disabled for this scenario)
+  demand_flexibility:
+    enabled: false
+    heat_pumps:
+      enabled: false
+    electric_vehicles:
+      enabled: false
+    event_response:
+      enabled: false
+      event_window: ["17:00", "19:00"]  # Realistic 2-hour evening peak window
+      marginal_cost: 40.0               # Competitive with storage+interconnectors
   clustering:
     preset: kmeans_10
   component_aggregation:
@@ -849,6 +1270,8 @@ HT35_zonal_dc:
   # enable data center integration
   datacenters:
     enabled: true
+    sites_file: resources/datacenters/dc_parameters.csv
+    dc_res_profile: resources/datacenters/dc_res_profile.csv
 
 # ══════════════════════════════════════════════════════════════════════════════
 # TEMPLATES (copy and modify for new scenarios)
