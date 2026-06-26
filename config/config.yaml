@@ -81,8 +81,8 @@ run_scenarios:
   # ─── Test customised scenarios  
   - HT30_zonal_dc_week
   - HT30_zonal_dc_temporal_week
-  # - HT30_zonal_dc_spatial_week
-  # - HT30_zonal_dc_both_week
+  - HT30_zonal_dc_spatial_week
+  - HT30_zonal_dc_both_week
 
   # ─── Aggregation test (run both to compare generator/component counts) ───
   # - Test_Agg_Historical        # REPD path: renewable + component agg ON

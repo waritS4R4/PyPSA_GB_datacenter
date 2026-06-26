@@ -384,13 +384,32 @@ def main():
         # Remove rows that are completely empty
         dc_table = dc_table.dropna(how="all")
 
+        # Remove rows with missing, empty, or zero load
+        if "load_mw" not in dc_table.columns:
+            raise KeyError("No 'load_mw' column found in data centre table.")
+
+        dc_table["load_mw"] = pd.to_numeric(dc_table["load_mw"], errors="coerce")
+
+        before = len(dc_table)
+
+        dc_table = dc_table[
+            dc_table["load_mw"].notna()
+            & (dc_table["load_mw"] > 0)
+        ].copy()
+
+        after = len(dc_table)
+
+        print(f"Removed {before - after} data centre rows with missing/zero load_mw.")
+
+
+        # Read RES profiles for all data centers, if provided
         dc_res_profiles = _read_dc_res_profiles(dc_config, n.snapshots)
 
         print("Bus mapping mode: always using nearest_bus() based on lon/lat.")
 
         for _, dc in dc_table.iterrows():
-            raw_dc_name = str(dc["name"])
-            dc_name = f"datacenter_{raw_dc_name}"
+            raw_dc_name = str(dc["name"]).strip()  # remove white space
+            dc_name = f"datacenter_{raw_dc_name}" 
             
             # check capacity column name
             if "capacity_mw" in dc_table.columns:
@@ -511,6 +530,12 @@ def main():
         print("Datacenters disabled in config. Exporting network unchanged.")
 
     print_datacenter_check(n)
+
+    # save dc names in metda data to be used in later steps (e.g. flexibility)
+    n.meta["datacenter_names"] = dc_names
+
+    print("Saved datacenter names to network.meta:")
+    print(n.meta["datacenter_names"])
 
     output_network = resolve_path(output_network)
     print(f"Exporting network to: {output_network}")

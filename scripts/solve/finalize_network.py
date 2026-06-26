@@ -276,36 +276,7 @@ def generate_network_summary(network, scenario_config, output_path):
                 dc_y = network.buses.at[dc_bus, "y"]
             else:
                 dc_x = "N/A"
-                dc_y = "N/A"        # DSM bus connections
-        if len(dsm_buses) > 0:
-            summary_lines.append("")
-            summary_lines.append("  DSM bus connections:")
-
-            for dsm_bus in dsm_buses.index:
-                links_here = dc_links[
-                    (dc_links.bus0.astype(str) == str(dsm_bus))
-                    | (dc_links.bus1.astype(str) == str(dsm_bus))
-                ]
-
-                connected_buses = set()
-
-                for _, link in links_here.iterrows():
-                    bus0 = str(link["bus0"])
-                    bus1 = str(link["bus1"])
-
-                    if bus0 == str(dsm_bus):
-                        connected_buses.add(bus1)
-                    if bus1 == str(dsm_bus):
-                        connected_buses.add(bus0)
-
-                if len(connected_buses) == 0:
-                    connected_to = "ISOLATED"
-                else:
-                    connected_to = ", ".join(sorted(connected_buses))
-
-                summary_lines.append(
-                    f"    {dsm_bus:30s} -> {connected_to:30s} links={len(links_here)}"
-                )
+                dc_y = "N/A"        
 
             dc_grid_mapping.append(
                 {
@@ -362,6 +333,8 @@ def generate_network_summary(network, scenario_config, output_path):
                 summary_lines.append(
                     f"    {dsm_bus:30s} -> {connected_to:30s} links={len(links_here)}"
                 )
+
+                summary_lines.append("")
 
         # Data centre load details
         if len(dc_loads) > 0:

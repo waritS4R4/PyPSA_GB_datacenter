@@ -627,6 +627,8 @@ if __name__ == "__main__":
         input_path = snakemake.input.network
         logger.info(f"Loading network from: {input_path}")
         network = load_network(input_path, custom_logger=logger)
+
+
         
         # Get parameters
         scenario_config = snakemake.params.scenario_config
@@ -640,8 +642,10 @@ if __name__ == "__main__":
         dc_config = scenario_config.get("datacenters", {})
 
         if dc_config.get("enabled", False):
-            dc_table = pd.read_csv(dc_config["sites_file"])
-            dc_names = dc_table["name"].tolist()
+            # dc_table = pd.read_csv(dc_config["sites_file"])
+            # dc_names = dc_table["name"].tolist()
+            # dc_names = [f"datacenter_{name.strip()}" for name in dc_names] #make load name consistent
+            dc_names = network.meta.get("datacenter_names", []) # load dc_names from meta data
 
             flex = dc_config.get("flexibility", {})
             
@@ -649,6 +653,31 @@ if __name__ == "__main__":
             print("dc_config =", dc_config)
             print("flex =", flex)
             print("type(flex) =", type(flex))
+
+            print("\nChecking data-centre names before flexibility...")
+            
+            # check load name compatibility with dc_names
+            missing_loads = []
+
+            for name in dc_names:
+                expected_load = f"{name} load"
+
+                if expected_load not in network.loads_t.p_set.columns:
+                    missing_loads.append(expected_load)
+
+            if missing_loads:
+                print("\nERROR: Missing expected data-centre loads:")
+                for load in missing_loads:
+                    print(f"  {load}")
+
+                print("\nAvailable data-centre load columns:")
+                for col in network.loads_t.p_set.columns:
+                    if str(col).startswith("datacenter_"):
+                        print(f"  {col}")
+
+                raise KeyError("dc_names do not match data-centre load names.")
+
+            print("All dc_names match data-centre load columns.")
 
             if (
                 flex.get("enabled", False)
@@ -679,9 +708,14 @@ if __name__ == "__main__":
                 print("Temporal:", flex.get("temporal_shifting", False))
                 print("DC names:", dc_names)
 
+                # debuggin check flexibility_pct
+                print("flex =", flex)
+                print("flex_pct raw =", flex.get("flex_pct", "MISSING"))
+                print("flexibility_pct passed =", float(flex.get("flex_pct", 0.0)))
+
                 dc_extra_functionality = build_extra_functionality(
                     dc_names=dc_names,
-                    policy=flex.get("policy", "ref"),
+                    policy=flex.get("policy", "res"),  # include policy to use flexibility constraints
                     penetration=float(flex.get("penetration", 0.0)),
                     flexibility_pct=float(flex.get("flex_pct", 0.0)),
                     clean_techs=defaults.get("clean_techs", []),
