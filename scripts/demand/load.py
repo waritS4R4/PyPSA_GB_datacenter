@@ -23,7 +23,7 @@ from scripts.utilities.logging_config import setup_logging, log_dataframe_info, 
 import time
 
 # Configuration constants
-BUILDING_BLOCK_ID = "Dem_BB003"
+BUILDING_BLOCK_ID = "Dem_BB003"  # this is the total annual consumption in GWh for at GSP
 # Defaults (overridden in main based on scenario timestep_minutes)
 FREQ_HALF_HOUR = '0.5h'
 FREQ_HOUR = 'h'

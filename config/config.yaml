@@ -25,7 +25,7 @@ run_scenarios:
   # - Historical_2020_clustered     # ETYS clustered to GSP zones (test feasibility)
 
   # ─── Test: 2019 with different network configurations ───
-  # - Historical_2019_zonal       # Start with Zonal (17 zones, fastest)
+  - Historical_2019_zonal       # Start with Zonal (17 zones, fastest)
   # - Historical_2019_reduced     # Then Reduced (32 buses)
   # - Historical_2019_ETYS         # Full ETYS with demand redistribution (no scaling)
   # - Historical_2019_clustered     # ETYS clustered to GSP zones (test feasibility)
@@ -48,7 +48,7 @@ run_scenarios:
   # - HT35_year
   # - HT35_reduced_eload
   # - HT35_reduced
-  # - HT35_zonal
+  - HT35_zonal
   # - HT35_clustered_gsp
   # - HT35_clustered_kmeans
   # - HT35_with_disaggregation
@@ -73,16 +73,26 @@ run_scenarios:
   # - HT30_zonal_dc_temporal_year
   # - HT30_zonal_dc_spatial_year
   # - HT30_zonal_dc_both_year
+  # - HT30_zonal_dc_year_5
+  # - HT30_zonal_dc_temporal_year_5
+  # - HT30_zonal_dc_spatial_year_5
+  # - HT30_zonal_dc_both_year_5
   # - HT30_zonal_flex_dc_temporal  #with temporal flexibility only
   # - HT30_zonal_flex_dc_spatial  #with spatial flexibility only
   # - HT30_zonal_flex_dc_both  #with spatio/temporal flexibility
   # - HT35_zonal_dc  #with data center integration
 
   # ─── Test customised scenarios  
-  - HT30_zonal_dc_week
-  - HT30_zonal_dc_temporal_week
-  - HT30_zonal_dc_spatial_week
-  - HT30_zonal_dc_both_week
+  # - HT30_zonal_dc_week
+  # - HT30_zonal_dc_temporal_week
+  # - HT30_zonal_dc_spatial_week
+  # - HT30_zonal_dc_both_week
+
+  # ─── Test customised scenarios seasons to see spatial shifting of data center load
+  # - HT30_zonal_dc_seasonal
+  # - HT30_zonal_dc_temporal_seasonal
+  # - HT30_zonal_dc_spatial_seasonal
+  # - HT30_zonal_dc_both_seasonal
 
   # ─── Aggregation test (run both to compare generator/component counts) ───
   # - Test_Agg_Historical        # REPD path: renewable + component agg ON

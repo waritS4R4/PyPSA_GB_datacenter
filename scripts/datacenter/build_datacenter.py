@@ -484,9 +484,9 @@ def main():
                 n,
                 name=dc_name,
                 grid_bus=grid_bus,
-                load_mw=float(dc["load_mw"]),
+                load_mw=float(dc["load_mw"]),  # scale by avg utilisation
                 profile_shape="baseload" if ukpn_custom_profile is not None else resolved_profile_shape,
-                custom_profile=ukpn_custom_profile,
+                #custom_profile=ukpn_custom_profile,
                 #clean_techs=clean_techs,
                 clean_techs=[], #get rid of clean techs for now, as they are not used in the current model
                 storage_techs=defaults.get("storage_techs", []),
