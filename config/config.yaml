@@ -77,20 +77,20 @@ run_scenarios:
   # - HT30_zonal_dc_temporal_year_5
   # - HT30_zonal_dc_spatial_year_5
   # - HT30_zonal_dc_both_year_5
-  - HT30_zonal_dc_year_5
-  - HT30_zonal_dc_temporal_year_5
-  - HT30_zonal_dc_spatial_year_5
-  - HT30_zonal_dc_both_year_5
+  # - HT30_zonal_dc_year_5
+  # - HT30_zonal_dc_temporal_year_5
+  # - HT30_zonal_dc_spatial_year_5
+  # - HT30_zonal_dc_both_year_5
   # - HT30_zonal_flex_dc_temporal  #with temporal flexibility only
   # - HT30_zonal_flex_dc_spatial  #with spatial flexibility only
   # - HT30_zonal_flex_dc_both  #with spatio/temporal flexibility
   # - HT35_zonal_dc  #with data center integration
 
   # ─── Test customised scenarios  
-  # - HT30_zonal_dc_week
-  # - HT30_zonal_dc_temporal_week
-  # - HT30_zonal_dc_spatial_week
-  # - HT30_zonal_dc_both_week
+  - HT30_zonal_dc_week
+  - HT30_zonal_dc_temporal_week
+  - HT30_zonal_dc_spatial_week
+  - HT30_zonal_dc_both_week
 
   # ─── Test customised scenarios seasons to see spatial shifting of data center load
   # - HT30_zonal_dc_seasonal
