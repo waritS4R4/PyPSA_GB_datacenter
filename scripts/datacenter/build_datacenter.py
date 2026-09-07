@@ -392,6 +392,7 @@ def main():
 
         before = len(dc_table)
 
+        # remove dc that doesnt include load MW
         dc_table = dc_table[
             dc_table["load_mw"].notna()
             & (dc_table["load_mw"] > 0)
@@ -426,6 +427,7 @@ def main():
 
             capacity_mw = float(dc[capacity_col])
 
+            # Skipp dc that has no capacity (which impies that the DC does not exist in the scenario)
             if capacity_mw == 0:
                 print(f"\nSkipping {dc_name}: {capacity_col} = 0 MW")
                 continue

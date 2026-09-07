@@ -87,10 +87,20 @@ run_scenarios:
   # - HT35_zonal_dc  #with data center integration
 
   # ─── Test customised scenarios  
-  - HT30_zonal_dc_week
-  - HT30_zonal_dc_temporal_week
-  - HT30_zonal_dc_spatial_week
-  - HT30_zonal_dc_both_week
+  # - HT30_zonal_dc_jan
+  # - HT30_zonal_dc_temporal_jan
+  # - HT30_zonal_dc_spatial_jan
+  # - HT30_zonal_dc_both_jan
+
+  - HT30_reduced_dc_jan
+  - HT30_reduced_dc_temporal_jan
+  - HT30_reduced_dc_spatial_jan
+
+  # Test customized scenarios to see temporal shifting of data center load
+  # - Historical_zonal_2019_dc_jan
+  # - Historical_zonal_2019_dc_spatial_jan
+
+
 
   # ─── Test customised scenarios seasons to see spatial shifting of data center load
   # - HT30_zonal_dc_seasonal

@@ -714,8 +714,9 @@ if __name__ == "__main__":
                 print("flexibility_pct passed =", float(flex.get("flex_pct", 0.0)))
 
                 dc_extra_functionality = build_extra_functionality(
+                    network,
                     dc_names=dc_names,
-                    policy=flex.get("policy", "res"),  # include policy to use flexibility constraints
+                    policy=flex.get("policy", "ref"),  # include policy to use flexibility constraints
                     penetration=float(flex.get("penetration", 0.0)),
                     flexibility_pct=float(flex.get("flex_pct", 0.0)),
                     clean_techs=defaults.get("clean_techs", []),
