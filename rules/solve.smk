@@ -250,7 +250,7 @@ rule solve_network:
         "benchmarks/solve/solve_{scenario}.txt"
     conda:
         "../envs/pypsa-gb.yaml"
-    threads: 4
+    threads: 32
     wildcard_constraints:
         scenario=SCENARIO_REGEX
     params:

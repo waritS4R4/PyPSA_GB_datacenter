@@ -1562,6 +1562,77 @@ HT30_reduced_dc_both_seasonal_2_AIGZ:
     start: "2030-06-30 00:00"
     end: "2030-12-31 00:00"
 
+#HT30 cluster
+# network focusing on data center integration with dc integration but without dc flexibility
+HT30_reduced_dc_year_AIGZ:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Reduced"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+
+
+HT30_reduced_dc_temporal_year_AIGZ:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Reduced"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+    flexibility:
+      enabled: true
+      temporal_shifting: true
+
+
+HT30_reduced_dc_spatial_year_AIGZ:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Reduced"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+    flexibility:
+      enabled: true
+      spatial_shifting: true
+
+
+HT30_reduced_dc_both_year_AIGZ:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Reduced"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+    flexibility:
+      enabled: true
+      spatial_shifting: true
+      temporal_shifting: true
+
 
 #Historic_2019
 Historical_zonal_2019_dc_jan_AIGZ:
@@ -1628,6 +1699,73 @@ Historical_zonal_2019_dc_spatial_jan:
       bid_offer_source: "derived"
       fix_interconnectors: true
 
+# Connection study test case
+HT30_reduced_dc_week_AIGZ_connection_study:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Reduced"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+    
+    connection_study:
+      enabled: true
+
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-01-07 00:00"
+
+HT30_reduced_dc_jan_AIGZ_connection_study:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Reduced"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+    
+    connection_study:
+      enabled: true
+
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-01-31 00:00"
+
+# Connection study test case
+HT30_reduced_dc_seasonal_AIGZ_connection_study:
+  description: "FES 2025 Holistic Transition 2030 - zonal without event response flexibility, with data centers"
+  modelled_year: 2030                   # Use 2030 model year from AI growth zone timeline
+  FES_year: 2025
+  FES_scenario: "Holistic Transition"   # HT, EE, HE, FB
+  renewables_year: 2023           # Weather proxy year
+  demand_year: 2023               # Demand baseline (scaled to 2030)
+  network_model: "Reduced"          # Or "Reduced", "Zonal"
+  demand_timeseries: "eload"  # "eload" for future demand profile
+  
+  # enable data centers defaul mode
+  datacenters:
+    enabled: true
+    
+    connection_study:
+      enabled: true
+
+  solve_period:
+    enabled: true
+    start: "2030-01-01 00:00"
+    end: "2030-06-30 00:00"
 
 # ══════════════════════════════════════════════════════════════════════════════
 # Test customised scenarios (seasonal, temporal, spatial) for data center flexibility

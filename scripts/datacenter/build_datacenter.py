@@ -24,7 +24,6 @@ UKPN_PROFILE_SHAPES = {"colocated", "enterprise", "all", "flat", "variable", "uk
 from scripts.datacenter.helpers import nearest_bus
 from scripts.utilities.network_io import load_network
 
-
 def get_value(row, key, default=None):
     """Return row value unless missing/NaN."""
     if key not in row or pd.isna(row[key]):
@@ -46,7 +45,6 @@ def resolve_path(path):
         return path
 
     return REPO_ROOT / path
-
 
 def normalise_dc_config(dc_config):
     """
@@ -482,15 +480,20 @@ def main():
                     seasonal=defaults.get("ukpn_seasonal", False),
                 )
 
+            connection_study = dc_config.get("connection_study", {})
+            connection_enabled = connection_study.get("enabled", False)
+
             add_datacenter(
                 n,
                 name=dc_name,
                 grid_bus=grid_bus,
-                load_mw=float(dc["load_mw"]),  # scale by avg utilisation
-                profile_shape="baseload" if ukpn_custom_profile is not None else resolved_profile_shape,
-                #custom_profile=ukpn_custom_profile,
-                #clean_techs=clean_techs,
-                clean_techs=[], #get rid of clean techs for now, as they are not used in the current model
+                load_mw=dc["load_mw"],
+                profile_shape=(
+                    "baseload"
+                    if ukpn_custom_profile is not None
+                    else resolved_profile_shape
+                ),
+                clean_techs=[],
                 storage_techs=defaults.get("storage_techs", []),
                 extendable=defaults.get("extendable", False),
                 battery_params=defaults.get("battery_params", None),
@@ -498,9 +501,15 @@ def main():
                 res_profiles=site_res_profiles,
                 import_marginal_cost=defaults.get("import_marginal_cost", 0.001),
                 export_marginal_cost=defaults.get("export_marginal_cost", 0.1),
-                subtract_from_grid_load=defaults.get("subtract_from_grid_load", True),
-            )
+                subtract_from_grid_load=(
+                    defaults.get("subtract_from_grid_load", True)
+                ),
 
+                # check if under connection study mode, if so, then set the connection_allocation to True
+                connection_allocation=connection_enabled,
+
+            )
+ 
             expected_generators = [
                 f"{dc_name} {carrier}"
                 for carrier in clean_techs

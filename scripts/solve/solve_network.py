@@ -19,7 +19,9 @@ import sys
 PROJECT_ROOT = Path("/localdisk/home/s2748442")
 sys.path.insert(0, str(PROJECT_ROOT))
 
-from pypsa_datacenter.constraints import build_extra_functionality
+from pypsa_datacenter.constraints import (
+    build_extra_functionality,
+)
 
 # Fast I/O for network loading/saving
 from scripts.utilities.network_io import load_network, save_network
@@ -308,8 +310,16 @@ def improve_numerical_conditioning(network, logger):
     min_pnom = 0.1  # MW - components below this are negligible
     
     # 1. Remove very small generators (excluding load_shedding)
-    non_ls_gens = network.generators[network.generators.carrier != 'load_shedding']
-    small_gens = non_ls_gens[non_ls_gens.p_nom < min_pnom]
+    #non_ls_gens = network.generators[network.generators.carrier != 'load_shedding']
+    #small_gens = non_ls_gens[non_ls_gens.p_nom < min_pnom]
+    non_ls_gens = network.generators[
+    network.generators.carrier != 'load_shedding'
+    ]
+
+    small_gens = non_ls_gens[
+        (non_ls_gens.p_nom < min_pnom)
+        & (~non_ls_gens.p_nom_extendable)
+    ]
     if len(small_gens) > 0:
         total_removed_cap = small_gens.p_nom.sum()
         logger.info(f"Removing {len(small_gens)} generators with p_nom < {min_pnom} MW "
@@ -324,7 +334,11 @@ def improve_numerical_conditioning(network, logger):
         network.generators.drop(small_gens.index, inplace=True)
     
     # 2. Remove very small storage units
-    small_storage = network.storage_units[network.storage_units.p_nom < min_pnom]
+    #small_storage = network.storage_units[network.storage_units.p_nom < min_pnom]
+    small_storage = network.storage_units[
+        (network.storage_units.p_nom < min_pnom)
+        & (~network.storage_units.p_nom_extendable)
+    ]
     if len(small_storage) > 0:
         total_removed_stor = small_storage.p_nom.sum()
         logger.info(f"Removing {len(small_storage)} storage units with p_nom < {min_pnom} MW "
@@ -339,7 +353,11 @@ def improve_numerical_conditioning(network, logger):
     
     # 3. Remove very small links (but not HVDC interconnectors)
     if len(network.links) > 0:
-        small_links = network.links[network.links.p_nom < min_pnom]
+        #small_links = network.links[network.links.p_nom < min_pnom]
+        small_links = network.links[
+            (network.links.p_nom < min_pnom)
+            & (~network.links.p_nom_extendable)
+        ]
         if len(small_links) > 0:
             total_removed_links = small_links.p_nom.sum()
             logger.info(f"Removing {len(small_links)} links with p_nom < {min_pnom} MW "
@@ -628,8 +646,13 @@ if __name__ == "__main__":
         logger.info(f"Loading network from: {input_path}")
         network = load_network(input_path, custom_logger=logger)
 
+        #check if load network has data center london
+        dc_generators = network.generators.index[
+            network.generators.carrier == "data_center load"
+        ].tolist()
 
-        
+        print(f"Loaded Data-center generators: {dc_generators}")
+
         # Get parameters
         scenario_config = snakemake.params.scenario_config
         solver_name = snakemake.params.solver
@@ -641,6 +664,7 @@ if __name__ == "__main__":
         dc_extra_functionality = None
         dc_config = scenario_config.get("datacenters", {})
 
+        
         if dc_config.get("enabled", False):
             # dc_table = pd.read_csv(dc_config["sites_file"])
             # dc_names = dc_table["name"].tolist()
@@ -648,90 +672,192 @@ if __name__ == "__main__":
             dc_names = network.meta.get("datacenter_names", []) # load dc_names from meta data
 
             flex = dc_config.get("flexibility", {})
+            connection_config = dc_config.get("connection_study", {}) or {}
+
+            if not isinstance(connection_config, dict):
+                raise TypeError("datacenters.connection_study must be a dictionary")
+
+            connection_allocation = bool(
+                connection_config.get("enabled", False)
+            )
+
+            planned_capacity_mw = float(
+                connection_config.get("planned_capacity_mw", 0.0)
+            )
+
+            if connection_allocation:
+                if not dc_names:
+                    raise ValueError("Connection study has no DC candidate names.")
+
+                if planned_capacity_mw <= 0:
+                    raise ValueError("planned_capacity_mw must be positive.")
+
+            #check if load network has data center london
+            dc_generators = network.generators.index[
+                network.generators.carrier == "data_center load"
+            ].tolist()
+    
+            print(f"Loaded Data-center generators after checking config: {dc_generators}")
             
             # debugging
             print("dc_config =", dc_config)
             print("flex =", flex)
             print("type(flex) =", type(flex))
+            print("connection_allocation =", connection_allocation)
+            print("planned_capacity =", planned_capacity_mw)
 
             print("\nChecking data-centre names before flexibility...")
-            
+
+
             # check load name compatibility with dc_names
+            # missing_loads = []
+
+            # for name in dc_names:
+            #     expected_load = f"{name} load"
+
+            #     if expected_load not in network.loads_t.p_set.columns:
+            #         missing_loads.append(expected_load)
+
+            # if missing_loads:
+            #     print("\nERROR: Missing expected data-centre loads:")
+            #     for load in missing_loads:
+            #         print(f"  {load}")
+
+            #     print("\nAvailable data-centre load columns:")
+            #     for col in network.loads_t.p_set.columns:
+            #         if str(col).startswith("datacenter_"):
+            #             print(f"  {col}")
+
+            #     raise KeyError("dc_names do not match data-centre load names.")
+
+            # include nagative generation as loads in the check
             missing_loads = []
 
             for name in dc_names:
-                expected_load = f"{name} load"
+                expected_name = f"{name} load"
 
-                if expected_load not in network.loads_t.p_set.columns:
-                    missing_loads.append(expected_load)
+                # Normal study: DC demand is represented by a Load
+                has_load = expected_name in network.loads_t.p_set.columns
+
+                # Connection study: DC demand is represented by an extendable Generator
+                has_generator = (
+                    expected_name in network.generators.index
+                    and network.generators.at[expected_name, "carrier"]
+                    == "data_center load"
+                )
+
+                if not has_load and not has_generator:
+                    missing_loads.append(expected_name)
 
             if missing_loads:
                 print("\nERROR: Missing expected data-centre loads:")
                 for load in missing_loads:
                     print(f"  {load}")
 
-                print("\nAvailable data-centre load columns:")
+                print("\nAvailable data-centre loads:")
+
+                # Conventional Loads
                 for col in network.loads_t.p_set.columns:
-                    if str(col).startswith("datacenter_"):
-                        print(f"  {col}")
+                    if str(col).endswith(" load"):
+                        print(f"  Load: {col}")
+
+                # Connection-study Generators
+                for name in network.generators.index:
+                    if (
+                        network.generators.at[name, "carrier"]
+                        == "data_center load"
+                    ):
+                        print(f"  Generator: {name}")
 
                 raise KeyError("dc_names do not match data-centre load names.")
 
+
             print("All dc_names match data-centre load columns.")
 
-            if (
-                flex.get("enabled", False)
-                and (
-                    flex.get("spatial_shifting", False)
-                    or flex.get("temporal_shifting", False)
-                )
-            ):
+            # # check if it's in connection study or flexibility is enabled
+            # needs_extra_functionality = (
+            #     (
+            #         flex.get("enabled", False)
+            #         and (
+            #             flex.get("spatial_shifting", False)
+            #             or flex.get("temporal_shifting", False)
+            #         )
+            #     )
+            #     or connection_allocation
+            # )
 
-                defaults = dc_config.get("defaults", {})
+            # #check if the condition is check correctly
+            # print("needs_extra_functionality =", needs_extra_functionality)
 
-                storage_techs = defaults.get("storage_techs", [])
+            # if needs_extra_functionality:
 
-                storage_charge_techs = []
-                storage_discharge_techs = []
+            defaults = dc_config.get("defaults", {})
 
-                if "battery" in storage_techs:
-                    storage_charge_techs.append("battery charger")
-                    storage_discharge_techs.append("battery discharger")
+            storage_techs = defaults.get("storage_techs", [])
 
-                if "hydrogen" in storage_techs:
-                    storage_charge_techs.append("H2 Electrolysis")
-                    storage_discharge_techs.append("H2 Fuel Cell")
-                
-                # debugging 
-                print("DC flexibility enabled")
-                print("Spatial:", flex.get("spatial_shifting", False))
-                print("Temporal:", flex.get("temporal_shifting", False))
-                print("DC names:", dc_names)
+            storage_charge_techs = []
+            storage_discharge_techs = []
 
-                # debuggin check flexibility_pct
-                print("flex =", flex)
-                print("flex_pct raw =", flex.get("flex_pct", "MISSING"))
-                print("flexibility_pct passed =", float(flex.get("flex_pct", 0.0)))
+            if "battery" in storage_techs:
+                storage_charge_techs.append("battery charger")
+                storage_discharge_techs.append("battery discharger")
 
-                dc_extra_functionality = build_extra_functionality(
-                    network,
-                    dc_names=dc_names,
-                    policy=flex.get("policy", "ref"),  # include policy to use flexibility constraints
-                    penetration=float(flex.get("penetration", 0.0)),
-                    flexibility_pct=float(flex.get("flex_pct", 0.0)),
-                    clean_techs=defaults.get("clean_techs", []),
-                    storage_charge_techs=storage_charge_techs,
-                    storage_discharge_techs=storage_discharge_techs,
-                    spatial_shifting=flex.get("spatial_shifting", False),
-                    temporal_shifting=flex.get("temporal_shifting", False),
-                    netshift_zero=flex.get("net_spatial_shift_zero", False),
-                    excess_share=float(flex.get("excess_share", 0.0)),
-                    res_techs=defaults.get("clean_techs", []),
-                )
+            if "hydrogen" in storage_techs:
+                storage_charge_techs.append("H2 Electrolysis")
+                storage_discharge_techs.append("H2 Fuel Cell")
+            
+            # debugging 
+            print("DC flexibility enabled")
+            print("Spatial:", flex.get("spatial_shifting", False))
+            print("Temporal:", flex.get("temporal_shifting", False))
+            print("DC names:", dc_names)
 
-                logger.info(f"Data-centre flexibility enabled for: {dc_names}")
-            else:
-                logger.info("Data centres enabled, but flexibility disabled. Solving rigid DC load.")
+            # debuggin check flexibility_pct
+            print("flex =", flex)
+            print("flex_pct raw =", flex.get("flex_pct", "MISSING"))
+            print("flexibility_pct passed =", float(flex.get("flex_pct", 0.0)))
+
+            # dc_extra_functionality = build_extra_functionality(
+            #     network,
+            #     dc_names=dc_names,
+            #     policy=flex.get("policy", "ref"),  # include policy to use flexibility constraints
+            #     penetration=float(flex.get("penetration", 0.0)),
+            #     flexibility_pct=float(flex.get("flex_pct", 0.0)),
+            #     clean_techs=defaults.get("clean_techs", []),
+            #     storage_charge_techs=storage_charge_techs,
+            #     storage_discharge_techs=storage_discharge_techs,
+            #     spatial_shifting=flex.get("spatial_shifting", False),
+            #     temporal_shifting=flex.get("temporal_shifting", False),
+            #     netshift_zero=flex.get("net_spatial_shift_zero", False),
+            #     excess_share=float(flex.get("excess_share", 0.0)),
+            #     res_techs=defaults.get("clean_techs", []),
+
+            dc_extra_functionality = build_extra_functionality(
+                network,
+                dc_names=dc_names,
+
+                policy=flex.get("policy", "ref"),
+                penetration=float(flex.get("penetration", 0.0)),
+                flexibility_pct=float(flex.get("flex_pct", 0.0)),
+                clean_techs=defaults.get("clean_techs", []),
+                storage_charge_techs=storage_charge_techs,
+                storage_discharge_techs=storage_discharge_techs,
+                spatial_shifting=flex.get("spatial_shifting", False),
+                temporal_shifting=flex.get("temporal_shifting", False),
+                netshift_zero=flex.get("net_spatial_shift_zero", False),
+                excess_share=float(flex.get("excess_share", 0.0)),
+                res_techs=defaults.get("clean_techs", []),
+
+                # for connection study
+                connection_allocation=connection_allocation,
+                planned_capacity_mw=planned_capacity_mw,
+            )
+
+            print("Planned capacity for connection study:", planned_capacity_mw, "MW")
+
+            #     logger.info(f"Data-centre flexibility enabled for: {dc_names}")
+            # else:
+            #     logger.info("Data centres enabled, but flexibility disabled. Solving rigid DC load.")
         else:
             logger.info("Data centres are disabled in scenario configuration.")
         
@@ -920,13 +1046,24 @@ if __name__ == "__main__":
         #     solver_options=solver_options
         # )
 
+        # sanitize for unknow carrier (data_center load)
+        network.sanitize()
+
         # Added section; replacing old optimization
         optimize_kwargs = {
             "solver_name": solver_name,
             "solver_options": solver_options,
         }
 
+        # if dc_extra_functionality is not None:
+        #     optimize_kwargs["extra_functionality"] = dc_extra_functionality
+
         if dc_extra_functionality is not None:
+            if not callable(dc_extra_functionality):
+                raise TypeError(
+                    "build_extra_functionality must return a callable."
+                )
+
             optimize_kwargs["extra_functionality"] = dc_extra_functionality
 
         status, termination_condition = network.optimize(**optimize_kwargs)

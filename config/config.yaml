@@ -92,25 +92,29 @@ run_scenarios:
   # - HT30_zonal_dc_spatial_jan
   # - HT30_zonal_dc_both_jan
 
-  # - HT30_reduced_dc_jan_AIGZ
-  # - HT30_reduced_dc_temporal_jan_AIGZ
-  # - HT30_reduced_dc_spatial_jan_AIGZ
-  # - HT30_reduced_dc_both_jan_AIGZ
+  # - HT30_reduced_dc_jan_AIGZ_extd
+  # - HT30_reduced_dc_temporal_jan_AIGZ_extd
+  # - HT30_reduced_dc_spatial_jan_AIGZ_extd
+  # - HT30_reduced_dc_both_jan_AIGZ_extd
 
   # - HT30_reduced_dc_year_AIGZ
   # - HT30_reduced_dc_temporal_year_AIGZ
   # - HT30_reduced_dc_spatial_year_AIGZ
   # - HT30_reduced_dc_both_year_AIGZ
 
-  - HT30_reduced_dc_seasonal_2_AIGZ
-  - HT30_reduced_dc_temporal_seasonal_2_AIGZ
-  - HT30_reduced_dc_spatial_seasonal_2_AIGZ
-  - HT30_reduced_dc_both_seasonal_2_AIGZ
+  # - HT30_reduced_dc_seasonal_2_AIGZ
+  # - HT30_reduced_dc_temporal_seasonal_2_AIGZ
+  # - HT30_reduced_dc_spatial_seasonal_2_AIGZ
+  # - HT30_reduced_dc_both_seasonal_2_AIGZ
 
   # Test customized scenarios to see temporal shifting of data center load
   # - Historical_zonal_2019_dc_jan
   # - Historical_zonal_2019_dc_spatial_jan
 
+  # Connection study
+  - HT30_reduced_dc_week_AIGZ_connection_study
+  - HT30_reduced_dc_jan_AIGZ_connection_study
+  - HT30_reduced_dc_seasonal_AIGZ_connection_study
 
 
   # ─── Test customised scenarios seasons to see spatial shifting of data center load
