@@ -755,3 +755,4 @@ def calculate_link_headroom(
 # headroom_mw, headroom_pct = (
 #     calculate_link_headroom(network)
 # )
+

@@ -498,15 +498,26 @@ def integrate_demand_flexibility(n: pypsa.Network,
             if load_names[0] in n.loads_t.p_set.columns:
                 peak_demand = n.loads_t.p_set[load_names].sum(axis=1).max()
             else:
-                peak_demand = bus_loads.p_set.sum()
+                #peak_demand = bus_loads.p_set.sum()
+                peak_demand = 0.0 #make this consistent with finalize_generator_integration.py
 
             if peak_demand > 0:
                 n.add("Generator",
                       f"{bus} load_shedding",
                       bus=bus,
                       carrier="load_shedding",
-                      p_nom=peak_demand * 1.5,  # 150% of peak for margin
+                      # p_nom=peak_demand * 1.5,  # 150% of peak for margin
+                      p_nom=peak_demand*5,  # 200% of peak for margin
                       marginal_cost=6000.0)  # VOLL
+
+            # # remove the checking steps so that load shedding is always added to the bus if it has loads
+            # n.add("Generator",
+            #         f"{bus} load_shedding",
+            #         bus=bus,
+            #         carrier="load_shedding",
+            #         # p_nom=peak_demand * 1.5,  # 150% of peak for margin
+            #         p_nom=peak_demand*5,  # 200% of peak for margin
+            #         marginal_cost=6000.0)  # VOLL
     elif logger:
         logger.info("Skipping load shedding additions (handled later in workflow)")
 

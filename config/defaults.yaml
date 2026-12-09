@@ -428,8 +428,8 @@ datacenters:
   enabled: false
   
   # CSV containing site locations and capacities
-  sites_file: resources/datacenters/dc_parameters_6GW_test.csv
-  
+  sites_file: resources/datacenters/dc_parameters_6GW_AIGZ.csv
+
   # CSV containing site-specific renewable energy profiles (optional)
   dc_res_profile: resources/datacenters/dc_res_profile.csv
 
@@ -527,6 +527,9 @@ datacenters:
 
       utilisation: 0.8
 
-      default_max_capacity_mw: null 
+      min_capacity_mw: 0
+
+      max_capacity_mw: 6000 
   
-  
+  integrated_study:
+      enabled: false

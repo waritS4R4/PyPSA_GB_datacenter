@@ -664,7 +664,6 @@ if __name__ == "__main__":
         dc_extra_functionality = None
         dc_config = scenario_config.get("datacenters", {})
 
-        
         if dc_config.get("enabled", False):
             # dc_table = pd.read_csv(dc_config["sites_file"])
             # dc_names = dc_table["name"].tolist()
@@ -673,6 +672,7 @@ if __name__ == "__main__":
 
             flex = dc_config.get("flexibility", {})
             connection_config = dc_config.get("connection_study", {}) or {}
+            integrated_config =  dc_config.get("integrated_study", {}) 
 
             if not isinstance(connection_config, dict):
                 raise TypeError("datacenters.connection_study must be a dictionary")
@@ -691,6 +691,11 @@ if __name__ == "__main__":
 
                 if planned_capacity_mw <= 0:
                     raise ValueError("planned_capacity_mw must be positive.")
+
+            # check integrated study 
+            if integrated_config.get("enabled", False):
+                if not dc_names:
+                    raise ValueError("Integrated study has no DC candidate names.")
 
             #check if load network has data center london
             dc_generators = network.generators.index[
@@ -850,6 +855,7 @@ if __name__ == "__main__":
 
                 # for connection study
                 connection_allocation=connection_allocation,
+                integrated_study = integrated_config.get("enabled", False),
                 planned_capacity_mw=planned_capacity_mw,
             )
 
@@ -1066,7 +1072,8 @@ if __name__ == "__main__":
 
             optimize_kwargs["extra_functionality"] = dc_extra_functionality
 
-        status, termination_condition = network.optimize(**optimize_kwargs)
+        #status, termination_condition = network.optimize(**optimize_kwargs)
+        status, termination_condition = network.optimize(transmission_losses=False, **optimize_kwargs)  # to include transmission loss
 
         solve_time = time.time() - solve_start
         

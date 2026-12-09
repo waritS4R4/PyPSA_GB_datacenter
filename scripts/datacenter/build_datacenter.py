@@ -483,6 +483,13 @@ def main():
             connection_study = dc_config.get("connection_study", {})
             connection_enabled = connection_study.get("enabled", False)
 
+            integrated_study = dc_config.get("integrated_study", {})
+            integrated_enabled = integrated_study.get("enabled", False)
+
+            # get dc min capacity from config file
+            dc_min_cap = connection_study.get("min_capacity_mw", 0) # get min cap from defaul files otherwise zero
+            dc_max_cap = connection_study.get("max_capacity_mw", 6000) # get min cap from defaul files otherwise zero
+            
             add_datacenter(
                 n,
                 name=dc_name,
@@ -507,7 +514,9 @@ def main():
 
                 # check if under connection study mode, if so, then set the connection_allocation to True
                 connection_allocation=connection_enabled,
-
+                integrated_study = integrated_enabled,
+                dc_min_capacity_mw = dc_min_cap,
+                dc_max_capacity_mw = dc_max_cap,
             )
  
             expected_generators = [

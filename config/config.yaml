@@ -43,7 +43,7 @@ run_scenarios:
   # - Historical_2019_reduced
   # - Historical_2020_reduced
 
-  # ─── Future (FES 2024 - Holistic Transition 2035) ───
+  # ─── Future (FES 2023 - Holistic Transition 2035) ───
   # - HT35
   # - HT35_year
   # - HT35_reduced_eload
@@ -105,16 +105,87 @@ run_scenarios:
   # - HT30_reduced_dc_seasonal_2_AIGZ
   # - HT30_reduced_dc_temporal_seasonal_2_AIGZ
   # - HT30_reduced_dc_spatial_seasonal_2_AIGZ
-  # - HT30_reduced_dc_both_seasonal_2_AIGZ
+  # - HT30_reduced_dc_both_seasonal_AIGZ
+
+  # Historical 2023 with data centers
+  # - Historical_2023_reduced_dc_seasonal_AIGZ
+  # - Historical_2023_reduced_dc_temporal_seasonal_AIGZ
+  # - Historical_2023_reduced_dc_spatial_seasonal_AIGZ
+  # - Historical_2023_reduced_dc_both_seasonal_AIGZ
+
+  # Integrated study 2023 week
+  # - HT30_reduced_dc_base_week_AIGZ_intg #need rerun with the connection constraint added in
+  # - HT30_reduced_dc_temporal_week_AIGZ_intg 
+  # - HT30_reduced_dc_spatial_week_AIGZ_intg #done
+  # - HT30_reduced_dc_both_week_AIGZ_intg
+
+  # Integrated study 2023 seasonal
+  - HT30_reduced_dc_base_seasonal_AIGZ_intg #
+  - HT30_reduced_dc_temporal_seasonal_AIGZ_intg 
+  - HT30_reduced_dc_spatial_seasonal_AIGZ_intg #done
+  - HT30_reduced_dc_both_seasonal_AIGZ_intg #done
+
+  # test for integrated study solutions 
+  - HT30_reduced_dc_spatial_seasonal_AIGZ_intg_test_location_equivalent #equivalent solution to check that LDN is actually optimal
+  - HT30_reduced_dc_spatial_seasonal_AIGZ_intg_test_second_best_solution # add a constraint on LDN at 5500 MW to see if SCT is the second best solution
+  
 
   # Test customized scenarios to see temporal shifting of data center load
   # - Historical_zonal_2019_dc_jan
   # - Historical_zonal_2019_dc_spatial_jan
 
+
+  # copper plate model for economic dispatch (doen by changing files path or _ED)
+  # - Historical_2023_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_ED
+  # - Historical_2023_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_ED_zero_min_cap
+  # - Historical_2023_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_ED_zero_min_cap_equivalent
+  # - HT30_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_ED_check_snakemake_works
+  # - HT30_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_ED_zero_min_cap
+  # - HT30_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_ED_zero_min_cap_equivalent
+  
   # Connection study
-  - HT30_reduced_dc_week_AIGZ_connection_study
-  - HT30_reduced_dc_jan_AIGZ_connection_study
-  - HT30_reduced_dc_seasonal_AIGZ_connection_study
+  # - HT30_reduced_without_dc_seasonal_AIGZ # base netowkr without dc to see the marginal price spread
+  # - HT30_reduced_dc_week_AIGZ_connection_study
+  # - HT30_reduced_dc_week_AIGZ_connection_study_SCT_6GW
+  # - HT30_reduced_dc_week_AIGZ_connection_study_SCT_6GW_relaxed
+  # - HT30_reduced_dc_seasonal_AIGZ_connection_study_SCT_6GW
+  # - HT30_reduced_dc_seasonal_AIGZ_connection_study_LDN_6GW
+  # - HT30_reduced_dc_week_AIGZ_connection_study_base
+  # - HT30_reduced_dc_jan_AIGZ_connection_study
+  # - HT30_reduced_dc_seasonal_AIGZ_connection_study
+  # - HT30_reduced_dc_year_AIGZ_connection_study_2_dcs
+  # - HT30_reduced_dc_week_AIGZ_connection_study_2_dcs
+  # - HT30_reduced_dc_year_AIGZ_connection_study_2_dcs_base
+  # - HT30_reduced_dc_year_AIGZ_connection_study_2_dcs_zero_min       
+  # - HT30_reduced_dc_year_AIGZ_connection_study_2_dcs_zero_min_base
+  # - HT30_reduced_dc_seasonal_AIGZ_connection_study_6_dcs
+  # - HT30_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_relax_errochty
+  # - HT30_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_base
+  # - HT30_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_zero_min_cap
+
+  # Run historical 2023 to compared to 2030
+  # - Historical_2023_reduced_without_dc_seasonal_AIGZ
+  # - Historical_2023_reduced_dc_week_AIGZ_connection_study_base
+  # - Historical_2023_reduced_dc_week_AIGZ_connection_study_6_dcs
+  - Historical_2023_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_base
+  # - Historical_2023_reduced_dc_seasonal_AIGZ_connection_study_6_dcs
+  # - Historical_2023_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_zero_min_cap
+
+  # Test with transmission loss considered (in HT30 and 2030) -> suspect london will be preferred mmore
+  # - HT30_reduced_dc_week_AIGZ_connection_study_2_dcs_TL
+
+
+  # Test EE and falling behind scenarios to estimate the impact of not having sufficient network upgrade/capacity?
+  # - EE30_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_zero_min_cap_not_ED
+  # - FB30_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_zero_min_cap_not_ED
+  # - HT30_reduced_dc_seasonal_AIGZ_connection_study_6_dcs_zero_min_cap_SCT_errochty
+
+  # ─── Test customised scenarios seasons to see spatial shifting of data center load
+  # - flex_optimal_HT30_reduced_without_dc_base_jan_AIGZ
+  # - flex_optimal_HT30_reduced_dc_base_jan_AIGZ
+  # - flex_optimal_HT30_reduced_dc_temporal_jan_AIGZ
+  # - flex_optimal_HT30_reduced_dc_spatial_jan_AIGZ
+  # - flex_optimal_HT30_reduced_dc_both_jan_AIGZ
 
 
   # ─── Test customised scenarios seasons to see spatial shifting of data center load

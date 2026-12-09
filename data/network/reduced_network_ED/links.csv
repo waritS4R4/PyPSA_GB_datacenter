@@ -1,0 +1,7 @@
+name,bus0,bus1,carrier,p_nom
+BritNed,Netherlands,Kemsley,DC,1e9
+EastWest,Ireland,Deeside,DC,1e9
+Moyle,N. Ireland,Neilston,DC,1e9
+Nemo,Belgium,Sellindge,DC,1e9
+IFA,France1,Sellindge,DC,1e9
+IFA2,France2,Lovedean,DC,1e9
